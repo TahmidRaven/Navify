@@ -1,0 +1,129 @@
+<style>
+  #navify-player-preview { font-family: system-ui, sans-serif; color-scheme: light dark; }
+  #navify-player-preview * { box-sizing: border-box; }
+  #navify-player-preview [hidden] { display: none !important; }
+  #navify-player-preview .np-stage { padding: 60px 8px 28px; }
+  #navify-player-preview .np-app { position: relative; max-width: 400px; margin: auto; padding-top: 76px; border-radius: 24px; overflow: hidden; background: #0b0f12; }
+  #navify-player-preview .np-underlay { position: absolute; inset: 0; padding: 22px; color: #f5faf7; background: #0b0f12; pointer-events: none; }
+  #navify-player-preview .np-underlay-title { font-size: 19px; font-weight: 500; }
+  #navify-player-preview .np-underlay small { display: block; color: #9baab0; font-size: 11px; margin-top: 4px; }
+  #navify-player-preview .np-underlay-art { margin-top: 34px; height: 220px; border-radius: 16px; background: linear-gradient(140deg, #2f8061, #244257); }
+  #navify-player-preview .np-underlay-art + .np-underlay-art { background: linear-gradient(140deg, #3d375c, #29574a); }
+  #navify-player-preview .np-player { --np-bg: #101e1c; --np-text: #f5faf7; --np-muted: #acbab6; --np-green: #2be3a7; width: 100%; max-width: 400px; margin: auto; padding: 22px 24px 24px; border-radius: 24px; background: var(--np-bg); color: var(--np-text); }
+  #navify-player-preview .np-app .np-player { position: relative; background: #091112df; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid #ffffff1a; }
+  #navify-player-preview .np-handle { width: 34px; height: 4px; margin: 0 auto 24px; background: #53655e; border-radius: 8px; }
+  #navify-player-preview .np-kicker { text-align: center; font-size: 11px; letter-spacing: 2px; color: var(--np-muted); margin-bottom: 24px; }
+  #navify-player-preview .np-art { height: 240px; border-radius: 17px; background: linear-gradient(145deg, #436958, #213a39 55%, #121e29); display: grid; place-items: center; }
+  #navify-player-preview .np-art svg { width: 64px; height: 64px; color: #c2d5c9; opacity: .7; }
+  #navify-player-preview .np-track { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+  #navify-player-preview .np-title { font-size: 23px; font-weight: 500; margin: 0; }
+  #navify-player-preview .np-artist { color: var(--np-muted); font-size: 13px; margin: 5px 0 0; }
+  #navify-player-preview button { border: 0; background: transparent; color: inherit; font: inherit; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  #navify-player-preview button svg { width: 24px; height: 24px; stroke-width: 2; }
+  #navify-player-preview .np-like[aria-pressed="true"] { color: var(--np-green); }
+  #navify-player-preview .np-like[aria-pressed="true"] svg { fill: currentColor; }
+  #navify-player-preview .np-scrubber { width: 100%; accent-color: #f5faf7; height: 4px; margin: 27px 0 8px; display: block; }
+  #navify-player-preview .np-time { display: flex; justify-content: space-between; color: var(--np-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  #navify-player-preview .np-controls { display: grid; grid-template-columns: minmax(44px, 1fr) minmax(44px, 1fr) 72px minmax(44px, 1fr) minmax(44px, 1fr); align-items: center; margin-top: 18px; }
+  #navify-player-preview .np-secondary { position: relative; color: var(--np-muted); }
+  #navify-player-preview .np-secondary.is-active { color: var(--np-green); }
+  #navify-player-preview .np-secondary.is-active::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; position: absolute; bottom: 2px; }
+  #navify-player-preview .np-skip svg { width: 30px; height: 30px; }
+  #navify-player-preview .np-skip { width: 48px; height: 48px; justify-self: center; color: var(--np-text); }
+  #navify-player-preview .np-skip svg polygon { fill: currentColor; }
+  #navify-player-preview .np-play { width: 72px; height: 72px; border-radius: 50%; background: #f5faf7; color: #101e1c; }
+  #navify-player-preview .np-play svg { width: 32px; height: 32px; fill: currentColor; stroke-width: 1.5; }
+  #navify-player-preview .np-repeat { color: var(--np-muted); }
+  #navify-player-preview .np-repeat.is-active { color: var(--np-green); }
+  #navify-player-preview .np-repeat svg { width: 24px; height: 24px; }
+  #navify-player-preview .np-status { min-height: 18px; margin: 17px 0 15px; text-align: center; color: var(--np-muted); font-size: 11px; }
+  #navify-player-preview .np-queue { width: 100%; gap: 9px; color: var(--np-green); font-size: 13px; }
+  #navify-player-preview .np-queue svg { width: 19px; height: 19px; }
+  #navify-player-preview .np-queue-panel { background: #192c27; border-radius: 12px; padding: 13px; margin-top: 8px; font-size: 12px; color: var(--np-muted); }
+  #navify-player-preview button:active { transform: scale(.96); }
+  @media (max-width: 360px) { #navify-player-preview .np-player { padding-left: 18px; padding-right: 18px; } #navify-player-preview .np-art { height: 210px; } }
+  @media (prefers-reduced-motion: reduce) { #navify-player-preview button:active { transform: none; } }
+</style>
+<div id="navify-player-preview">
+  <div class="np-stage viz-dotted-background">
+    <div class="np-app">
+      <div class="np-underlay" aria-hidden="true"><div class="np-underlay-title">Made for your ears</div><small>Navify · Home</small><div class="np-underlay-art"></div><div class="np-underlay-art"></div></div>
+    <section class="np-player" aria-label="Expanded Now Playing popup with dark translucent surface">
+      <div class="np-handle" aria-hidden="true"></div>
+      <div class="np-kicker">NAVIFY · NOW PLAYING</div>
+      <div class="np-art" aria-label="Sample album artwork"><i data-lucide="audio-lines" aria-hidden="true"></i></div>
+      <div class="np-track">
+        <div><h2 class="np-title">Evening stillness</h2><p class="np-artist">Your music library · Sample track</p></div>
+        <button type="button" class="np-like cursor-interaction" id="np-like" aria-label="Favorite" aria-pressed="true"><i data-lucide="heart" aria-hidden="true"></i></button>
+      </div>
+      <input class="np-scrubber cursor-interaction" id="np-position" type="range" min="0" max="240" value="92" aria-label="Playback position in seconds">
+      <div class="np-time"><span id="np-time">1:32</span><span>4:00</span></div>
+      <div class="np-controls" aria-label="Playback controls">
+        <button type="button" class="np-secondary is-active cursor-interaction" id="np-shuffle" aria-label="Shuffle" aria-pressed="true"><i data-lucide="shuffle" aria-hidden="true"></i></button>
+        <button type="button" class="np-skip cursor-interaction" id="np-previous" aria-label="Previous"><i data-lucide="skip-back" aria-hidden="true"></i></button>
+        <button type="button" class="np-play cursor-interaction" id="np-play" aria-label="Pause"><span id="np-pause-icon"><i data-lucide="pause" aria-hidden="true"></i></span><span id="np-play-icon" hidden><i data-lucide="play" aria-hidden="true"></i></span></button>
+        <button type="button" class="np-skip cursor-interaction" id="np-next" aria-label="Next"><i data-lucide="skip-forward" aria-hidden="true"></i></button>
+        <button type="button" class="np-repeat is-active cursor-interaction" id="np-repeat" aria-label="Repeat all. Change repeat mode"><span id="np-repeat-icon"><i data-lucide="repeat" aria-hidden="true"></i></span><span id="np-repeat-one-icon" hidden><i data-lucide="repeat-1" aria-hidden="true"></i></span></button>
+      </div>
+      <p class="np-status" id="np-status" aria-live="polite">Repeat all</p>
+      <button type="button" class="np-queue cursor-interaction" id="np-queue" aria-expanded="false" aria-controls="np-queue-panel"><i data-lucide="list-music" aria-hidden="true"></i>Your queue</button>
+      <div class="np-queue-panel" id="np-queue-panel" hidden>Up next · Another track from your library</div>
+    </section>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('navify-player-preview');
+  const get = id => root.querySelector('#np-' + id);
+  const state = { playing: true, shuffle: true, favorite: true, repeat: 1, position: 92, queue: false };
+  const modes = ['Repeat off', 'Repeat all', 'Repeat one'];
+  const time = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  function restore(snapshot) {
+    if (snapshot?.modelContent?.mockup !== 'navify-player-controls') return;
+    const saved = snapshot.modelContent;
+    for (const key of ['playing', 'shuffle', 'favorite']) if (typeof saved[key] === 'boolean') state[key] = saved[key];
+    if ([0, 1, 2].includes(saved.repeat)) state.repeat = saved.repeat;
+    const position = snapshot.privateContent?.position;
+    if (Number.isInteger(position) && position >= 0 && position <= 240) state.position = position;
+    if (typeof snapshot.privateContent?.queue === 'boolean') state.queue = snapshot.privateContent.queue;
+  }
+  function render() {
+    get('play').setAttribute('aria-label', state.playing ? 'Pause' : 'Play');
+    get('pause-icon').hidden = !state.playing;
+    get('play-icon').hidden = state.playing;
+    get('shuffle').setAttribute('aria-pressed', String(state.shuffle));
+    get('shuffle').classList.toggle('is-active', state.shuffle);
+    get('like').setAttribute('aria-pressed', String(state.favorite));
+    get('repeat').setAttribute('aria-label', modes[state.repeat] + '. Change repeat mode');
+    get('repeat').classList.toggle('is-active', state.repeat !== 0);
+    get('repeat-icon').hidden = state.repeat === 2;
+    get('repeat-one-icon').hidden = state.repeat !== 2;
+    get('status').textContent = modes[state.repeat];
+    get('position').value = state.position;
+    get('time').textContent = time(state.position);
+    get('queue').setAttribute('aria-expanded', String(state.queue));
+    get('queue-panel').hidden = !state.queue;
+  }
+  function persist() {
+    if (!window.openai?.setWidgetState) return;
+    window.openai.setWidgetState({ modelContent: { mockup: 'navify-player-controls', playing: state.playing,
+      shuffle: state.shuffle, favorite: state.favorite, repeat: state.repeat },
+      privateContent: { position: state.position, queue: state.queue } }).catch(() => {});
+  }
+  get('play').addEventListener('click', () => { state.playing = !state.playing; render(); persist(); });
+  get('shuffle').addEventListener('click', () => { state.shuffle = !state.shuffle; render(); persist(); });
+  get('like').addEventListener('click', () => { state.favorite = !state.favorite; render(); persist(); });
+  get('repeat').addEventListener('click', () => { state.repeat = (state.repeat + 1) % 3; render(); persist(); });
+  get('queue').addEventListener('click', () => { state.queue = !state.queue; render(); persist(); });
+  get('position').addEventListener('input', event => { state.position = Number(event.target.value); render(); });
+  get('position').addEventListener('change', persist);
+  for (const id of ['previous', 'next']) get(id).addEventListener('click', () => { state.position = 0; render(); persist(); });
+  restore(window.openai?.widgetState);
+  render();
+  window.addEventListener('openai:set_globals', event => {
+    const snapshot = event.detail?.globals?.widgetState;
+    if (snapshot) { restore(snapshot); render(); }
+  });
+})();
+</script>

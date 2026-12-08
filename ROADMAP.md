@@ -37,6 +37,17 @@ roadmap or by a successful build.
 Out of scope: automatic dual-endpoint failover, live migration of an active queue,
 built-in downloading/Downtify integration, or changes to the real server/library.
 
+## v0.1.2 — Now Playing popup styling
+
+- White rounded transport icons and white circular play/pause control.
+- A dark translucent surface only on the expanded Now Playing popup; the main app
+  remains opaque. Repeat's icon, tint, modes and position are unchanged.
+- Preserve native playback, optional saved login and existing connection presets.
+- Add isolated Compose regression tests without contacting the real music server.
+- Verified: 25 JVM tests and all 10 API-36 emulator tests passed. Incremented the
+  Android version code and verified the existing signing certificate so this APK
+  updates the installation without an uninstall. Physical-phone acceptance pending.
+
 ## Later iterations — not yet implemented
 
 - Offline downloads and cache management.

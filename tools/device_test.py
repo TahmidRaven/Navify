@@ -37,11 +37,11 @@ log = evidence / ('native-tests-' + stamp + '.txt')
 log.write_text(result.stdout + result.stderr, encoding='utf-8')
 print('NATIVE_INSTRUMENTATION', result.returncode, result.stdout, result.stderr, flush=True)
 summary = re.search(r'OK \((\d+) tests?\)', result.stdout)
-expected_tests = 6
+expected_tests = 10
 passed = result.returncode == 0 and summary is not None and int(summary.group(1)) == expected_tests and 'FAILURES!!!' not in result.stdout
 report = {'device': 'Navify_Test_API36', 'serial': serial, 'passed': passed,
           'tests': expected_tests,
-          'scope': 'Sequential/shuffle display-off playback; preset UI and opt-in saving; real Keystore storage/revocation on isolated emulator',
+          'scope': 'Display-off playback; preset login/Keystore; white transport callbacks, buffering pause, repeat modes/position, and expanded popup alpha contract',
           'physical_phone_tested': False, 'app_apk_sha256': hashlib.sha256(packages[0].read_bytes()).hexdigest(),
           'test_apk_sha256': hashlib.sha256(packages[1].read_bytes()).hexdigest(),
           'log': str(log), 'time': datetime.datetime.now().isoformat()}

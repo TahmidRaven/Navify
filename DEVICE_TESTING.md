@@ -22,7 +22,10 @@ download music or modify any server playlists.
 using example endpoints and no production ViewModel. `AccountVaultTest` verifies
 real Android Keystore storage and revocation. It clears the test app's credential
 store before and after each test, so it must never run on a personal install.
-The v0.1.1 suite has six native tests in total.
+`PlayerControlsTest` checks transport actions, pause while buffering, repeat modes
+and far-right placement in a narrow layout, and the Now Playing alpha/color
+contract. These are interaction/configuration checks, not a screenshot-based
+appearance acceptance test. The v0.1.2 suite has ten native tests in total.
 
 This test controls the test app's playback queue. Do not run it against an install
 you are actively using for music. The owned-emulator runner is:
@@ -50,6 +53,9 @@ manufacturer battery controls, Bluetooth behavior or VPN policies.
 11. With Save login on, reopen: the chosen endpoint should reconnect. If unavailable,
     select the other preset on the saved-login retry screen and acknowledge HTTP
     trust when applicable. Automatic network failover is not implemented.
+12. Expand Now Playing: verify white transport controls, a dark translucent popup
+    background, and unchanged repeat placement/modes. Dismiss it and confirm that
+    the library and mini-player remain opaque and otherwise unchanged.
 
 Record any limitations accurately. A native media service avoids browser-tab
 freezing but cannot override every manufacturer's battery controls or repair a

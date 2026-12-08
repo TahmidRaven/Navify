@@ -77,6 +77,19 @@ Coil loads artwork.
 v0.1.1 passed 25 JVM and 6 owned-emulator tests. Saved-route retry and ViewModel
 cancellation/logout races were reviewed, not covered by dedicated end-to-end tests.
 
+## v0.1.2 Now Playing presentation
+
+`NowPlayingDialog` owns the expanded popup's dark alpha-composited surface and
+scrim. This is transparency, not a platform blur effect or a transparent activity;
+it works without changing the opaque main app theme or requiring newer Android
+rendering APIs. The mini-player and other sheets are unchanged.
+
+`PlayerControls` renders white transport controls and delegates actions to the same
+ViewModel callbacks. Repeat retains its original icon, colors, cycle and far-right
+position. The extraction permits isolated Compose tests without creating a media
+controller, reading saved credentials or contacting a server. PlaybackService and
+the queue engine are unchanged.
+
 ## Network and privacy
 
 - No Spotify client API, analytics, advertising SDK or crash-upload service.

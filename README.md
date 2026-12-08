@@ -43,7 +43,12 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 - Kotlin, Jetpack Compose, AndroidX Media3, OkHttp and Coil.
 - Android 8.0+ (API 26+); package `dev.sisyphus.navify`.
 
-**v0.1.1 is an assembled and tested personal debug build.** Its connection/login scope is:
+**v0.1.2 updates the expanded Now Playing popup** with white rounded transport
+controls and a dark translucent background. The repeat button, its far-right
+position and all playback behavior are unchanged. Other screens remain opaque.
+Verification: 25 JVM tests and all 10 API-36 emulator tests passed.
+
+The connection/login scope carried forward from v0.1.1 is:
 
 - **Home Wi-Fi** and **Tailscale** buttons autofill one editable server field from
   optional local build presets; they do not lock the user to those addresses.
@@ -62,7 +67,7 @@ are not implemented.
 ## Download and install
 
 Get the APK from [GitHub Releases](https://github.com/TahmidRaven/Navify/releases).
-The v0.1.1 personal test APK includes the creator's convenience server addresses,
+The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
 For your own server, edit the address manually or build with your own presets.
@@ -72,10 +77,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-After the v0.1.1 release is published, download from a terminal with:
+Download v0.1.2 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.1/Navify-0.1.1-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.2/Navify-0.1.2-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -120,6 +125,15 @@ Use HTTPS or a trusted encrypted VPN such as Tailscale for remote listening.
 Persistent account storage uses Keystore encryption; application backups are disabled.
 
 ## Verification and delivery
+
+**v0.1.2 verification:** 25 JVM tests and all 10 API-36 emulator tests passed.
+The four new tests check transport callbacks, accessible pause while buffering,
+repeat mode cycling/rightmost placement at narrow widths, and the expanded popup's
+dark alpha surface/opaque white play-control configuration. These are interaction
+and configuration checks, not rendered-pixel or physical-phone appearance proof.
+The existing login, Keystore and display-off playback tests also passed again.
+Static review reported no actionable findings. The APK uses the same signing
+certificate as v0.1.1 and a higher version code for an in-place update.
 
 **v0.1.1 verification:** 25 JVM tests and all 6 API-36 emulator tests passed:
 

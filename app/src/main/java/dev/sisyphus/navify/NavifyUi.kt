@@ -21,6 +21,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -56,6 +61,9 @@ private val Ink = Color(0xFF0B0F12)
 private val Surface = Color(0xFF151D22)
 private val Mint = Color(0xFF2BE3A7)
 private val Muted = Color(0xFF9BAAB0)
+// Only the expanded Now Playing sheet is translucent; other screens stay opaque.
+internal val NowPlayingSheetColor = Color(0xE0091112)
+internal val NowPlayingPlayButtonColor = Color.White
 private val NavifyColors = darkColorScheme(primary = Mint, onPrimary = Ink, background = Ink,
     onBackground = Color.White, surface = Surface, onSurface = Color.White,
     surfaceVariant = Color(0xFF202C32), onSurfaceVariant = Muted, secondary = Color(0xFF9EA9FF))
@@ -400,8 +408,7 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
 @Composable
 private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit, onQueue: () -> Unit) {
     val song = playback.song ?: return
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = Color(0xFF101E1C), dragHandle = { BottomSheetDefaults.DragHandle() }) {
+    NowPlayingDialog(onDismiss) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("NOW PLAYING", color = Muted, letterSpacing = 2.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(24.dp))
@@ -421,20 +428,37 @@ private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: M
                 Text(formatDuration((scrubbing?.toLong() ?: playback.positionMs) / 1000), color = Muted, fontSize = 11.sp)
                 Text(formatDuration(playback.durationMs / 1000), color = Muted, fontSize = 11.sp)
             }
-            Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                IconToggleButton(checked = playback.shuffle, onCheckedChange = { model.toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Muted) }
-                IconButton(onClick = model::previous, modifier = Modifier.size(52.dp)) { Icon(Icons.Default.SkipPrevious, "Previous", Modifier.size(34.dp)) }
-                FilledIconButton(onClick = model::togglePlay, modifier = Modifier.size(72.dp).semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }, shape = CircleShape) {
-                    if (playback.buffering) CircularProgressIndicator(Modifier.size(30.dp), color = Ink, strokeWidth = 3.dp)
-                    else Icon(if (playback.wantsPlayback) Icons.Default.Pause else Icons.Default.PlayArrow, null, Modifier.size(42.dp))
-                }
-                IconButton(onClick = model::next, modifier = Modifier.size(52.dp)) { Icon(Icons.Default.SkipNext, "Next", Modifier.size(34.dp)) }
-                IconButton(onClick = model::cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
-            }
+            PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
             playback.error?.let { ErrorCard(it) }
             TextButton(onClick = onQueue) { Icon(Icons.AutoMirrored.Filled.QueueMusic, null); Spacer(Modifier.width(10.dp)); Text("Your queue · ${playback.queue.size} tracks") }
             Text("Native background playback · Navify", color = Muted, fontSize = 10.sp)
         }
+    }
+}
+
+@Composable
+internal fun NowPlayingDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet,
+        modifier = Modifier.testTag("now-playing-sheet"),
+        containerColor = NowPlayingSheetColor, contentColor = Color.White,
+        scrimColor = Color.Black.copy(alpha = 0.32f), tonalElevation = 0.dp,
+        dragHandle = { BottomSheetDefaults.DragHandle() }, content = content)
+}
+
+@Composable
+internal fun PlayerControls(playback: PlaybackState, toggleShuffle: () -> Unit, previous: () -> Unit,
+    togglePlay: () -> Unit, next: () -> Unit, cycleRepeat: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        IconToggleButton(checked = playback.shuffle, onCheckedChange = { toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Color.White) }
+        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(32.dp), tint = Color.White) }
+        FilledIconButton(onClick = togglePlay, modifier = Modifier.size(72.dp).semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }, shape = CircleShape,
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = NowPlayingPlayButtonColor, contentColor = Ink)) {
+            if (playback.buffering) CircularProgressIndicator(Modifier.size(30.dp), color = Ink, strokeWidth = 3.dp)
+            else Icon(if (playback.wantsPlayback) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, Modifier.size(36.dp))
+        }
+        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(32.dp), tint = Color.White) }
+        IconButton(onClick = cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
     }
 }
 

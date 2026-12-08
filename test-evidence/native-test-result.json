@@ -2,11 +2,11 @@
   "device": "Navify_Test_API36",
   "serial": "emulator-5580",
   "passed": true,
-  "tests": 6,
-  "scope": "Sequential/shuffle display-off playback; preset UI and opt-in saving; real Keystore storage/revocation on isolated emulator",
+  "tests": 10,
+  "scope": "Display-off playback; preset login/Keystore; white transport callbacks, buffering pause, repeat modes/position, and expanded popup alpha contract",
   "physical_phone_tested": false,
-  "app_apk_sha256": "6183d912c5e64730d1f56b38b34549b4daad2bac285e716e264e805b88d36a46",
-  "test_apk_sha256": "67a30c7061a0f760fed179db2fc7afac425afe3385b52446e2e296e71df54b3a",
-  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-111531.txt",
-  "time": "2026-12-08T11:15:31.650031"
+  "app_apk_sha256": "a6a1cfb3fc5e7c864849555f5de3815b888f03bc86fefc34f087a5a3ad1d30eb",
+  "test_apk_sha256": "ae64a1f1baab2b86ff972167d73d81cf7bc822fb317ed3c62357796b08ce2a66",
+  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-123619.txt",
+  "time": "2026-12-08T12:36:19.090874"
 }

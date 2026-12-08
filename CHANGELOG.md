@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.2 — 2026-12-08
+
+- White circular play/pause and white rounded previous/next controls in Now Playing.
+- Dark translucent background only on the expanded Now Playing popup; library,
+  login, mini-player and other sheets retain their existing styling.
+- Repeat icon, tint, modes and far-right position are preserved. No playback-engine,
+  credential-storage or server-configuration changes.
+- Transport controls retain accessible labels, buffering pause and 48dp touch targets.
+- Four new isolated Compose tests cover transport callbacks, pause while buffering,
+  repeat cycling/placement at narrow widths and the popup alpha/color contract.
+- 25 JVM tests and all 10 API-36 emulator tests passed. Physical-phone appearance
+  and playback acceptance are not implied by the HTML mockup or UI color contract.
+- Higher Android version code and the existing signing certificate permit an
+  in-place update without deleting saved logins.
+
 ## 0.1.1 — 2026-12-08
 
 - Original Tailscale/Home Wi-Fi buttons autofill one editable server field.
