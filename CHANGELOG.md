@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.3 — 2026-12-08
+
+- Reproduced the user's screenshot mismatch with a failing native artwork-ratio
+  test; the old popup used a square instead of the approved compact rectangle.
+- Replaced the thick default seek-bar visuals with a 3dp white track and 14dp round
+  thumb while preserving native seeking, accessibility and RTL direction.
+- Align artwork height, typography, spacing, control icon sizes and repeat/queue
+  labels with the approved mockup. Keep the repeat button's behavior and position.
+- Blur the underlying library only while the popup is open on Android 12+; use a
+  denser dark translucent sheet on older Android instead of unsupported blur.
+- Extract the real popup content for native layout tests and screenshot capture
+  using local sample state. No saved credentials or real music server are accessed.
+- Settings displays the actual build version instead of the old hardcoded 0.1.0.
+- Verified 25 JVM tests, 15 ATD tests after a fresh cold boot and 5 full-Android
+  appearance tests. An earlier ATD repeat froze; non-rendering screenshot calls
+  were removed and the final run passed.
+- Failed/incomplete retries now invalidate stale passing evidence. Packaging checks
+  test counts, APK identity, native visual review and published image hashes.
+- Reviewed native popup/login captures are present under `docs/images/0.1.3/` with
+  APK-bound metadata. The popup is a raw RGBA Android dialog-window PixelCopy plus
+  a separately labelled crop/dark-matte preview, not a full-phone screenshot.
+  Login is a full-display native capture using generic examples and no account.
+- Current-version app text, documentation and release paths are aligned to 0.1.3;
+  historical changelog/test versions are retained rather than relabelled.
+
 ## 0.1.2 — 2026-12-08
 
 - White circular play/pause and white rounded previous/next controls in Now Playing.

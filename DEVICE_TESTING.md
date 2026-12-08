@@ -4,6 +4,16 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
+## v0.1.3 status
+
+Current build: **0.1.3**, version code **4**. Final verification passed 25 JVM
+tests, 15 API-36 ATD tests and 5 focused appearance tests on the full Android visual
+emulator. A prior ATD repeat froze; capture calls were removed from non-rendering
+ATD runs and the fresh cold-boot rerun passed. Reviewed sample-data images and their APK hash are
+documented in [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md). The visual emulator used
+for those captures is now stopped. Physical-phone acceptance is still pending;
+the versioned release is v0.1.3.
+
 ## Automated native tests
 
 Use the owned-emulator runner, never a personal phone installation:
@@ -25,7 +35,19 @@ store before and after each test, so it must never run on a personal install.
 `PlayerControlsTest` checks transport actions, pause while buffering, repeat modes
 and far-right placement in a narrow layout, and the Now Playing alpha/color
 contract. These are interaction/configuration checks, not a screenshot-based
-appearance acceptance test. The v0.1.2 suite has ten native tests in total.
+appearance acceptance test. The historical v0.1.2 suite had ten native tests in total.
+
+The v0.1.3 suite adds `NowPlayingAppearanceTest`: compact artwork geometry,
+thin track/round thumb bounds and native seeking, scoped backdrop/older-Android
+fallback configuration, and the actual popup fixture. The full suite now expects
+fifteen native tests, including sample-only login capture. A separate full Android
+visual emulator is used to review rendered captures, since the ATD image's
+screenshots are black. The popup capture is the dialog window, not the full display
+or a rendered acceptance check of the backdrop blur; login uses a full-display capture.
+
+`python tools/now_playing_check.py --serial emulator-5582` asserts the owned visual
+AVD name, builds/installs only to that emulator, and requires a non-flat native
+capture. It does not initialize real saved accounts or the production ViewModel.
 
 This test controls the test app's playback queue. Do not run it against an install
 you are actively using for music. The owned-emulator runner is:
@@ -54,8 +76,11 @@ manufacturer battery controls, Bluetooth behavior or VPN policies.
     select the other preset on the saved-login retry screen and acknowledge HTTP
     trust when applicable. Automatic network failover is not implemented.
 12. Expand Now Playing: verify white transport controls, a dark translucent popup
-    background, and unchanged repeat placement/modes. Dismiss it and confirm that
-    the library and mini-player remain opaque and otherwise unchanged.
+    background, compact artwork, thin seek track/round thumb and unchanged repeat
+    placement/modes. On Android 12+, check the scoped underlying-library blur;
+    on older Android, check the denser translucent fallback. Check seeking and RTL
+    gestures where applicable. Dismiss it and confirm that the library and
+    mini-player remain opaque and otherwise unchanged.
 
 Record any limitations accurately. A native media service avoids browser-tab
 freezing but cannot override every manufacturer's battery controls or repair a

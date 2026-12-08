@@ -4,6 +4,7 @@
 local.properties
 toolchain.local.json
 emulator.local.json
+visual-emulator.local.json
 delivery.local.json
 sdk-packages.local.txt
 *.jks

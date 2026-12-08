@@ -1,0 +1,70 @@
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+dev.sisyphus.navify.NowPlayingAppearanceTest:
+INSTRUMENTATION_STATUS: test=compactArtworkMatchesApprovedLayout
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=compactArtworkMatchesApprovedLayout
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=seekBarMatchesThinRoundMockupAndKeepsNativeSeeking
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to retrieve bounds of the node.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'now-playing-seek-track')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.BoundsAssertionsKt.withUnclippedBoundsInRoot(BoundsAssertions.kt:259)
+	at androidx.compose.ui.test.BoundsAssertionsKt.assertHeightIsEqualTo-3ABfNKs(BoundsAssertions.kt:54)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.seekBarMatchesThinRoundMockupAndKeepsNativeSeeking(NowPlayingAppearanceTest.kt:48)
+
+INSTRUMENTATION_STATUS: stream=
+Error in seekBarMatchesThinRoundMockupAndKeepsNativeSeeking(dev.sisyphus.navify.NowPlayingAppearanceTest):
+java.lang.AssertionError: Failed to retrieve bounds of the node.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'now-playing-seek-track')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.BoundsAssertionsKt.withUnclippedBoundsInRoot(BoundsAssertions.kt:259)
+	at androidx.compose.ui.test.BoundsAssertionsKt.assertHeightIsEqualTo-3ABfNKs(BoundsAssertions.kt:54)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.seekBarMatchesThinRoundMockupAndKeepsNativeSeeking(NowPlayingAppearanceTest.kt:48)
+
+INSTRUMENTATION_STATUS: test=seekBarMatchesThinRoundMockupAndKeepsNativeSeeking
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1.589
+There was 1 failure:
+1) seekBarMatchesThinRoundMockupAndKeepsNativeSeeking(dev.sisyphus.navify.NowPlayingAppearanceTest)
+java.lang.AssertionError: Failed to retrieve bounds of the node.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (TestTag = 'now-playing-seek-track')
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.BoundsAssertionsKt.withUnclippedBoundsInRoot(BoundsAssertions.kt:259)
+	at androidx.compose.ui.test.BoundsAssertionsKt.assertHeightIsEqualTo-3ABfNKs(BoundsAssertions.kt:54)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.seekBarMatchesThinRoundMockupAndKeepsNativeSeeking(NowPlayingAppearanceTest.kt:48)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

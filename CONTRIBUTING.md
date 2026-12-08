@@ -33,7 +33,7 @@ Never alter the real server, account, playlists or audio as part of tests.
 
 ## Local connection configuration
 
-For v0.1.1, optional `.env` values `NAVIFY_HOME_URL` and `NAVIFY_TAILSCALE_URL` are
+Optional `.env` values `NAVIFY_HOME_URL` and `NAVIFY_TAILSCALE_URL` are
 read by Gradle as build-time presets. Keep `.env` ignored and `.env.example` generic.
 Without local presets, the app must still accept manual server entry and disable
 empty preset buttons. Tests must not depend on a developer's `.env` or live routes.
@@ -62,8 +62,30 @@ or publish an app on the user's behalf.
 
 Do not report a source push, APK upload or release as complete without verifying
 that operation. Historical v0.1.0 results (20 JVM tests, 2 emulator tests) do not
-verify v0.1.1. Record new results against the actual tested APK; physical-phone
+verify a later version. Record new results against the actual tested APK; physical-phone
 acceptance remains separate from assembly and emulator evidence.
+
+## Versioned visuals
+
+Current version: **0.1.3**, version code **4**. Use `BuildConfig.VERSION_NAME`
+for app-facing version text; increment
+`versionCode` for installable updates. Update README,
+CHANGELOG, release notes and current screenshot captions together. Keep historical
+version numbers in changelog/test records rather than relabelling old evidence.
+
+Commit actual sample-data Android captures under `docs/images/<version>/` and
+describe the device, fixture and limits in `docs/SCREENSHOTS.md`. Keep HTML design
+previews explicitly labelled as mockups. Native screenshot metadata must identify
+the app version and tested APK hash. Do not put personal account/library information
+or server addresses in public screenshots.
+
+Distinguish full-display captures from dialog-window PixelCopy captures. Preserve
+raw images and disclose crops/alpha mattes; do not present them as complete phone
+frames or evidence of layers outside the captured window. A metadata field named
+`published_images` records local export paths, not a verified Git push or release.
+Recheck the screenshot APK hash after rebuilding; stale passes and reviewed images
+do not certify a different APK. Finalize delivery claims only after the final tests
+and actual remote publication have been verified.
 
 ## Server compatibility
 

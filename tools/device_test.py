@@ -13,6 +13,12 @@ emulator = json.loads((project / 'emulator.local.json').read_text())
 serial = emulator['serial']
 if not serial.startswith('emulator-') or emulator.get('avd') != 'Navify_Test_API36':
     raise RuntimeError('Refusing to install tests on an unowned device')
+evidence = project / 'test-evidence'
+evidence.mkdir(exist_ok=True)
+report_path = evidence / 'native-test-result.json'
+# Never leave an earlier passing report looking like evidence for a failed retry.
+report_path.write_text(json.dumps({'passed': False, 'status': 'running',
+    'physical_phone_tested': False, 'time': datetime.datetime.now().isoformat()}, indent=2))
 adb = str(Path(config['sdk']) / 'platform-tools/adb.exe')
 name = subprocess.check_output([adb, '-s', serial, 'emu', 'avd', 'name'], text=True, timeout=15)
 if name.splitlines()[0] != 'Navify_Test_API36':
@@ -27,28 +33,33 @@ for apk in packages:
     print('TEST_EMULATOR_INSTALL', apk.name, result.returncode, result.stdout, result.stderr, flush=True)
     if result.returncode or 'Success' not in result.stdout:
         raise RuntimeError('Could not install the test APK on the isolated emulator')
-result = subprocess.run([adb, '-s', serial, 'shell', 'am', 'instrument', '-w', '-r',
-    'dev.sisyphus.navify.test/androidx.test.runner.AndroidJUnitRunner'],
-    text=True, capture_output=True, timeout=300)
-evidence = project / 'test-evidence'
-evidence.mkdir(exist_ok=True)
+try:
+    result = subprocess.run([adb, '-s', serial, 'shell', 'am', 'instrument', '-w', '-r',
+        'dev.sisyphus.navify.test/androidx.test.runner.AndroidJUnitRunner'],
+        text=True, capture_output=True, timeout=300)
+except subprocess.TimeoutExpired as error:
+    text = lambda value: value.decode('utf-8', errors='replace') if isinstance(value, bytes) else (value or '')
+    result = subprocess.CompletedProcess(error.cmd, -1, text(error.stdout), text(error.stderr) + '\nInstrumentation timed out.\n')
 stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
 log = evidence / ('native-tests-' + stamp + '.txt')
 log.write_text(result.stdout + result.stderr, encoding='utf-8')
 print('NATIVE_INSTRUMENTATION', result.returncode, result.stdout, result.stderr, flush=True)
 summary = re.search(r'OK \((\d+) tests?\)', result.stdout)
-expected_tests = 10
+expected_tests = 15
 passed = result.returncode == 0 and summary is not None and int(summary.group(1)) == expected_tests and 'FAILURES!!!' not in result.stdout
 report = {'device': 'Navify_Test_API36', 'serial': serial, 'passed': passed,
           'tests': expected_tests,
-          'scope': 'Display-off playback; preset login/Keystore; white transport callbacks, buffering pause, repeat modes/position, and expanded popup alpha contract',
+          'scope': 'Display-off playback; login/Keystore; transport/repeat; compact native artwork, thin seek-bar geometry/native seeking, scoped backdrop and native popup fixture',
           'physical_phone_tested': False, 'app_apk_sha256': hashlib.sha256(packages[0].read_bytes()).hexdigest(),
           'test_apk_sha256': hashlib.sha256(packages[1].read_bytes()).hexdigest(),
           'log': str(log), 'time': datetime.datetime.now().isoformat()}
-(evidence / 'native-test-result.json').write_text(json.dumps(report, indent=2))
+report_path.write_text(json.dumps(report, indent=2))
 print('NATIVE_TEST_RESULT', json.dumps(report), flush=True)
 if not passed:
-    crash = subprocess.run([adb, '-s', serial, 'logcat', '-d', '-t', '150', 'AndroidRuntime:E', '*:S'],
-                            text=True, capture_output=True, timeout=15)
-    print('TEST_EMULATOR_CRASH_LOG', crash.stdout[-8000:], flush=True)
+    try:
+        crash = subprocess.run([adb, '-s', serial, 'logcat', '-d', '-t', '150', 'AndroidRuntime:E', '*:S'],
+                                text=True, capture_output=True, timeout=15)
+        print('TEST_EMULATOR_CRASH_LOG', crash.stdout[-8000:], flush=True)
+    except subprocess.TimeoutExpired:
+        print('TEST_EMULATOR_CRASH_LOG_UNAVAILABLE: device transport unresponsive', flush=True)
     raise SystemExit(1)

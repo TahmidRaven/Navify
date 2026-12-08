@@ -1,5 +1,9 @@
 # Navify architecture
 
+Current version: **v0.1.3**, Android version code **4**. Settings reads
+`BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
+contract was introduced, rather than relabelling older implementation history.
+
 ## System boundary
 
 Navify is the listening client, not the music acquisition or storage service:
@@ -90,6 +94,22 @@ position. The extraction permits isolated Compose tests without creating a media
 controller, reading saved credentials or contacting a server. PlaybackService and
 the queue engine are unchanged.
 
+## v0.1.3 visual-parity correction
+
+The real `NowPlayingContent` is shared by the production popup and isolated native
+appearance fixture. This closes the gap where HTML was reviewed but only transport
+callbacks and color constants were tested in Android. Artwork geometry and the
+seek bar's actual track/thumb bounds are now checked at that call site.
+
+`NowPlayingSeekBar` retains Material Slider's gesture and accessibility handling,
+but draws a thin white track and a small round thumb. RTL progress is drawn from
+the right. Scrubbing state is scoped to the current song.
+
+While the popup is present, Android 12+ blurs only the underlying Scaffold. Dismissal
+removes that modifier. Earlier Android uses a denser translucent popup instead.
+This supersedes v0.1.2's alpha-only backdrop treatment; it does not change other
+screens while the popup is closed or change native playback ownership.
+
 ## Network and privacy
 
 - No Spotify client API, analytics, advertising SDK or crash-upload service.
@@ -112,8 +132,15 @@ the queue engine are unchanged.
   display is off, in sequential and shuffle modes.
 - A physical screen-lock test remains necessary for OEM battery behavior,
   Bluetooth/notifications and the user's real Tailscale/network configuration.
+- v0.1.3 passed 25 JVM, 15 ATD (fresh cold boot) and 5 focused visual-emulator tests.
+  An earlier repeat froze; ATD no longer attempts non-rendering screenshot calls.
+  Failed/incomplete retries invalidate old evidence and packaging checks APK and
+  reviewed-image hashes before creating a delivery.
+- Native popup images capture the Android dialog window with PixelCopy, not the
+  complete display/backdrop; a cropped/matted preview is labelled separately.
+  They do not independently prove the Scaffold blur on a physical phone.
 - Historical v0.1.0 results were 20 passing JVM tests and 2 passing emulator tests;
-  they must not be reused as evidence for changed v0.1.1 code or APKs.
+  they must not be reused as evidence for later code or APKs.
 
 ## Known limits
 

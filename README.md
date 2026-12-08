@@ -37,16 +37,29 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
+**Current version: v0.1.3 (version code 4) — personal Android test build.**
+Get the versioned APK from the GitHub Release linked below. The source and native
+visuals for this iteration are included in the repository.
+
+The user's phone screenshot exposed differences missed by v0.1.2's interaction
+tests: oversized square artwork, a thick default Material seek bar and readable
+library text behind the popup. The correction uses compact artwork, a thin white
+seek track with a round thumb, closer spacing/typography and a scoped backdrop
+treatment. The real Android popup and login captures below have been inspected;
+they are not HTML mockups. Settings now displays the actual build version.
+
 - Playlists, albums, search, favorites and cover art.
 - Native queue, play/pause, previous/next, shuffle and repeat.
 - Foreground playback, media notification and lock-screen controls.
 - Kotlin, Jetpack Compose, AndroidX Media3, OkHttp and Coil.
 - Android 8.0+ (API 26+); package `dev.sisyphus.navify`.
 
-**v0.1.2 updates the expanded Now Playing popup** with white rounded transport
+**The Now Playing popup** uses white rounded transport
 controls and a dark translucent background. The repeat button, its far-right
 position and all playback behavior are unchanged. Other screens remain opaque.
-Verification: 25 JVM tests and all 10 API-36 emulator tests passed.
+Verification passed: 25 JVM tests, all 15 API-36 ATD tests after a fresh cold boot,
+and all 5 focused appearance tests on the full Android visual emulator. An earlier
+ATD repeat froze; non-rendering ATD capture calls were removed and the final run passed.
 
 The connection/login scope carried forward from v0.1.1 is:
 
@@ -64,9 +77,24 @@ See [ROADMAP.md](ROADMAP.md) for scope and [ARCHITECTURE.md](ARCHITECTURE.md) fo
 ownership and security boundaries. Offline downloads and durable queue restoration
 are not implemented.
 
+## Native Android screenshots — v0.1.3
+
+Actual popup/login composables captured on the API-36 visual emulator using local
+sample data. No real account or personal endpoints appear in these images.
+
+<img src="docs/images/0.1.3/now-playing.png" alt="Navify 0.1.3 native Now Playing popup" width="320">
+<img src="docs/images/0.1.3/login.png" alt="Navify 0.1.3 native login screen with example addresses" width="320">
+
+The popup preview is cropped from its native Android dialog window and placed on
+a dark matte for viewing; the unmodified RGBA window capture is retained too.
+It is not a full-phone frame or proof of the background blur. The login image is
+a full-display Android capture. See
+[capture details and limits](docs/SCREENSHOTS.md).
+
 ## Download and install
 
-Get the APK from [GitHub Releases](https://github.com/TahmidRaven/Navify/releases).
+Get **v0.1.3** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.1.3).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -77,16 +105,17 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.1.2 from a terminal:
+Download v0.1.3 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.2/Navify-0.1.2-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.3/Navify-0.1.3-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
 still handles installation and confirmation. There is no `curl | sh` installer.
-The release includes `SHA256SUMS.txt` and signature details. Keep the signing key
-consistent for updates; this debug-signed personal build is not a Play Store release.
+Published release assets include `SHA256SUMS.txt` and signature details. Keep the
+signing key consistent for updates; this debug-signed personal build is not a
+Play Store release.
 
 ## Build and optional address presets
 
@@ -102,7 +131,7 @@ The APK is `app/build/outputs/apk/debug/app-debug.apk`. Machine-local
 `toolchain.local.json` and `local.properties` are ignored. Android Studio can also
 open the Gradle project.
 
-For v0.1.1 personal builds, copy the tracked `.env.example` to an ignored `.env`
+For personal builds, copy the tracked `.env.example` to an ignored `.env`
 and set optional presets. Generic placeholders only:
 
 ```dotenv
@@ -125,6 +154,24 @@ Use HTTPS or a trusted encrypted VPN such as Tailscale for remote listening.
 Persistent account storage uses Keystore encryption; application backups are disabled.
 
 ## Verification and delivery
+
+**v0.1.3 verification:** 25 JVM tests, all 15 API-36 ATD tests after a fresh cold boot,
+and all 5 focused appearance tests on the full Android visual emulator passed.
+An earlier repeat timed out after a guest emulator stall. ATD screenshot calls
+were removed, failed retries now invalidate stale evidence, and the final run passed.
+The initial artwork test failed with a 1.0 square ratio before the compact-layout
+fix, then passed.
+The seek-bar test verifies a 3dp track, a 14dp round thumb and native SetProgress
+seeking. Actual Android popup and login captures were inspected and are bound to
+the APK hash in `test-evidence/appearance-result.json`. That report records a
+reviewed capture of APK SHA-256
+`ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`;
+it must not be silently reused for a rebuilt APK with a different hash. The visual
+emulator used for these captures is now stopped.
+
+Only one emulator's rendering has been reviewed. Runtime RTL gestures, real-art
+cropping, older-Android appearance and physical-phone blur/performance still need
+device acceptance. This is not a claim of pixel-identical rendering on every phone.
 
 **v0.1.2 verification:** 25 JVM tests and all 10 API-36 emulator tests passed.
 The four new tests check transport callbacks, accessible pause while buffering,
@@ -153,7 +200,7 @@ cancellation/logout races were reviewed but do not have dedicated end-to-end tes
 The emulator tests exercised sequential and shuffled native queue advancement
 with the test activity stopped and display off. The login controls were verified
 in the UI hierarchy, but a black automated-test-device screenshot did not verify
-visual rendering. These results do not certify v0.1.1.
+visual rendering. These results do not certify later builds.
 
 To use the isolated emulator tooling:
 
@@ -162,6 +209,25 @@ python tools/setup_test_emulator.py
 python tools/run_test_emulator.py
 python tools/device_test.py
 ```
+
+For the focused native appearance regression loop:
+
+```text
+python tools/now_playing_check.py
+```
+
+The standard ATD image checks layout and interactions but cannot provide reliable
+rendered screenshots. Optional `tools/setup_visual_emulator.py` and
+`tools/run_visual_emulator.py` prepare a separate full Android image under the same
+isolated build-tools directory. Once it is ready, run:
+
+```text
+python tools/now_playing_check.py --serial emulator-5582
+```
+
+This uses the actual popup composables with local sample state, no production
+ViewModel or server account. It exports a native capture under `design/preview/`.
+It is not an HTML mockup, real-account login or physical-phone acceptance test.
 
 The runner targets its owned emulator explicitly, not a connected physical phone.
 Tests use mock protocol responses or locally generated audio, not the real server.

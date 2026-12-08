@@ -1,5 +1,8 @@
 # Navify iterations
 
+Current build/release: **v0.1.3**, version code **4**. Source, native screenshots
+and versioned APK delivery are maintained together for this iteration.
+
 ## v0.1.0 — Native streaming foundation
 
 - Secure server login using the Subsonic-compatible Navidrome API.
@@ -47,6 +50,23 @@ built-in downloading/Downtify integration, or changes to the real server/library
 - Verified: 25 JVM tests and all 10 API-36 emulator tests passed. Incremented the
   Android version code and verified the existing signing certificate so this APK
   updates the installation without an uninstall. Physical-phone acceptance pending.
+
+## v0.1.3 — Native visual parity and versioned screenshots
+
+- Correct the gap between the HTML mockup and v0.1.2's actual popup: compact artwork,
+  thin white track/round thumb, typography/spacing and a scoped backdrop treatment.
+- Preserve repeat placement/modes and all native playback/credential behavior.
+- Replace the hardcoded Settings version with `BuildConfig.VERSION_NAME`.
+- Capture the actual popup on a full Android emulator using sample data; prepare
+  versioned screenshots for the repository, distinct from HTML mockups.
+- Native layout/seek tests were observed failing before their fixes and passing
+  afterward. Final verification passed 25 JVM tests, 15 ATD tests after a fresh
+  cold boot, and 5 full-Android appearance tests. A prior emulator stall prompted
+  ATD capture removal and stricter stale-evidence/package guards.
+- Reviewed native popup/login captures are present locally with versioned images
+  and APK/hash-bound metadata. The popup is a raw dialog-window PixelCopy plus a
+  crop/dark-matte preview; login is a full-display capture with generic examples.
+  Physical-phone acceptance remains pending.
 
 ## Later iterations — not yet implemented
 

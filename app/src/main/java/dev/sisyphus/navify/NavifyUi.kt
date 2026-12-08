@@ -4,6 +4,7 @@ package dev.sisyphus.navify
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -31,17 +33,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,7 +71,7 @@ private val Muted = Color(0xFF9BAAB0)
 // Only the expanded Now Playing sheet is translucent; other screens stay opaque.
 internal val NowPlayingSheetColor = Color(0xE0091112)
 internal val NowPlayingPlayButtonColor = Color.White
-private val NavifyColors = darkColorScheme(primary = Mint, onPrimary = Ink, background = Ink,
+internal val NavifyColors = darkColorScheme(primary = Mint, onPrimary = Ink, background = Ink,
     onBackground = Color.White, surface = Surface, onSurface = Color.White,
     surfaceVariant = Color(0xFF202C32), onSurfaceVariant = Muted, secondary = Color(0xFF9EA9FF))
 
@@ -196,7 +203,8 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
     val play: (List<Song>, Int, Boolean) -> Unit = { songs, index, shuffle ->
         playbackRequested(); model.play(songs, index, shuffle)
     }
-    Scaffold(containerColor = Ink, snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
+    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null),
+        containerColor = Ink, snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
         Column {
             if (playback.song != null) MiniPlayer(playback, model.cover(playback.song?.coverArt), { showPlayer = true }, model::togglePlay, model::next)
             NavigationBar(containerColor = Ink, tonalElevation = 0.dp) {
@@ -409,31 +417,84 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
 private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit, onQueue: () -> Unit) {
     val song = playback.song ?: return
     NowPlayingDialog(onDismiss) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("NOW PLAYING", color = Muted, letterSpacing = 2.sp, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(24.dp))
-            Cover(model.cover(song.coverArt), song.album.ifBlank { song.title }, Modifier.fillMaxWidth().aspectRatio(1f), radius = 24)
-            Row(Modifier.fillMaxWidth().padding(top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(song.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 29.sp)
-                    Text(song.artist, color = Muted, modifier = Modifier.padding(top = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                IconButton(onClick = { model.toggleStar(song) }) { Icon(if (library.favorites.any { it.id == song.id }) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Toggle favorite", tint = Mint) }
-            }
-            var scrubbing by remember { mutableStateOf<Float?>(null) }
-            Slider(value = scrubbing ?: playback.positionMs.toFloat().coerceIn(0f, playback.durationMs.coerceAtLeast(1).toFloat()),
-                onValueChange = { scrubbing = it }, onValueChangeFinished = { scrubbing?.let { model.seekTo(it.toLong()) }; scrubbing = null },
-                valueRange = 0f..playback.durationMs.coerceAtLeast(1).toFloat(), modifier = Modifier.fillMaxWidth().padding(top = 14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatDuration((scrubbing?.toLong() ?: playback.positionMs) / 1000), color = Muted, fontSize = 11.sp)
-                Text(formatDuration(playback.durationMs / 1000), color = Muted, fontSize = 11.sp)
-            }
+        NowPlayingContent(playback, model.cover(song.coverArt), library.favorites.any { it.id == song.id },
+            { model.toggleStar(song) }, model::seekTo, onQueue) {
             PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
-            playback.error?.let { ErrorCard(it) }
-            TextButton(onClick = onQueue) { Icon(Icons.AutoMirrored.Filled.QueueMusic, null); Spacer(Modifier.width(10.dp)); Text("Your queue · ${playback.queue.size} tracks") }
-            Text("Native background playback · Navify", color = Muted, fontSize = 10.sp)
         }
     }
+}
+
+/** The actual popup body, also used by the isolated native appearance fixture. */
+@Composable
+internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favorite: Boolean,
+    toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, controls: @Composable () -> Unit) {
+    val song = playback.song ?: return
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("NAVIFY · NOW PLAYING", color = Muted, letterSpacing = 2.sp, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(24.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val artworkHeight = minOf(240.dp, maxWidth * (240f / 352f))
+            Cover(coverUrl, song.album.ifBlank { song.title },
+                Modifier.fillMaxWidth().height(artworkHeight).testTag("now-playing-artwork"), radius = 18)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(song.title, fontSize = 23.sp, fontWeight = FontWeight.Medium, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis, lineHeight = 28.sp)
+                Text(song.artist, color = Muted, modifier = Modifier.padding(top = 5.dp), fontSize = 13.sp,
+                    lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                "Toggle favorite", Modifier.size(22.dp), tint = Mint) }
+        }
+        var scrubbing by remember(song.id) { mutableStateOf<Float?>(null) }
+        NowPlayingSeekBar(value = scrubbing ?: playback.positionMs.toFloat().coerceIn(0f, playback.durationMs.coerceAtLeast(1).toFloat()),
+            onValueChange = { scrubbing = it }, onValueChangeFinished = { scrubbing?.let { seek(it.toLong()) }; scrubbing = null },
+            valueRange = 0f..playback.durationMs.coerceAtLeast(1).toFloat(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatDuration((scrubbing?.toLong() ?: playback.positionMs) / 1000), color = Muted, fontSize = 11.sp)
+            Text(formatDuration(playback.durationMs / 1000), color = Muted, fontSize = 11.sp)
+        }
+        controls()
+        Text(when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" },
+            color = Muted, fontSize = 11.sp, modifier = Modifier.padding(bottom = 12.dp))
+        playback.error?.let { ErrorCard(it) }
+        TextButton(onClick = onQueue, modifier = Modifier.semantics { contentDescription = "Your queue · ${playback.queue.size} tracks" }) {
+            Icon(Icons.AutoMirrored.Filled.QueueMusic, null, Modifier.size(19.dp))
+            Spacer(Modifier.width(8.dp)); Text("Your queue", fontSize = 13.sp, fontWeight = FontWeight.Normal)
+        }
+    }
+}
+
+/** Blur only the obscured library while the popup is present; older Android uses a denser sheet. */
+internal fun nowPlayingBackdropModifier(visible: Boolean): Modifier =
+    if (visible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(14.dp) else Modifier
+
+internal fun nowPlayingSheetSurfaceForApi(api: Int): Color =
+    if (api >= Build.VERSION_CODES.S) NowPlayingSheetColor else NowPlayingSheetColor.copy(alpha = 0.97f)
+
+/** Native Slider gestures/accessibility with the approved thin track and round thumb. */
+@Composable
+internal fun NowPlayingSeekBar(value: Float, onValueChange: (Float) -> Unit, onValueChangeFinished: () -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>, modifier: Modifier = Modifier) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Slider(value = value, onValueChange = onValueChange, onValueChangeFinished = onValueChangeFinished,
+        valueRange = valueRange, modifier = modifier.testTag("now-playing-seekbar").semantics { contentDescription = "Playback position" },
+        colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White,
+            inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
+        thumb = { Box(Modifier.size(14.dp).testTag("now-playing-seek-thumb").background(Color.White, CircleShape)) },
+        track = { state ->
+            Canvas(Modifier.fillMaxWidth().height(3.dp).testTag("now-playing-seek-track")) {
+                val span = state.valueRange.endInclusive - state.valueRange.start
+                val fraction = if (span > 0f) ((state.value - state.valueRange.start) / span).coerceIn(0f, 1f) else 0f
+                val start = Offset(if (rtl) size.width else 0f, size.height / 2)
+                val end = Offset(if (rtl) 0f else size.width, size.height / 2)
+                drawLine(Color.White.copy(alpha = 0.25f), start, end, strokeWidth = size.height, cap = StrokeCap.Round)
+                if (fraction > 0f) drawLine(Color.White, start,
+                    Offset(if (rtl) size.width * (1 - fraction) else size.width * fraction, size.height / 2),
+                    strokeWidth = size.height, cap = StrokeCap.Round)
+            }
+        })
 }
 
 @Composable
@@ -441,8 +502,10 @@ internal fun NowPlayingDialog(onDismiss: () -> Unit, content: @Composable Column
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet,
         modifier = Modifier.testTag("now-playing-sheet"),
-        containerColor = NowPlayingSheetColor, contentColor = Color.White,
+        sheetMaxWidth = 400.dp,
+        containerColor = nowPlayingSheetSurfaceForApi(Build.VERSION.SDK_INT), contentColor = Color.White,
         scrimColor = Color.Black.copy(alpha = 0.32f), tonalElevation = 0.dp,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         dragHandle = { BottomSheetDefaults.DragHandle() }, content = content)
 }
 
@@ -451,13 +514,13 @@ internal fun PlayerControls(playback: PlaybackState, toggleShuffle: () -> Unit, 
     togglePlay: () -> Unit, next: () -> Unit, cycleRepeat: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconToggleButton(checked = playback.shuffle, onCheckedChange = { toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Color.White) }
-        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(32.dp), tint = Color.White) }
+        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(30.dp), tint = Color.White) }
         FilledIconButton(onClick = togglePlay, modifier = Modifier.size(72.dp).semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }, shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = NowPlayingPlayButtonColor, contentColor = Ink)) {
             if (playback.buffering) CircularProgressIndicator(Modifier.size(30.dp), color = Ink, strokeWidth = 3.dp)
-            else Icon(if (playback.wantsPlayback) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, Modifier.size(36.dp))
+            else Icon(if (playback.wantsPlayback) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, Modifier.size(32.dp))
         }
-        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(32.dp), tint = Color.White) }
+        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(30.dp), tint = Color.White) }
         IconButton(onClick = cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
     }
 }
@@ -492,7 +555,7 @@ private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismis
             Text("When away from home, keep Tailscale connected. Your phone's battery settings can still affect network access.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
             OutlinedButton(onClick = { model.refresh(); onDismiss() }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Refresh library") }
             TextButton(onClick = { confirmLogout = true }) { Icon(Icons.AutoMirrored.Filled.Logout, null); Spacer(Modifier.width(8.dp)); Text("Sign out and remove saved login") }
-            Text("Navify 0.1.0 · Built for your own music", color = Muted, fontSize = 11.sp)
+            Text("Navify ${BuildConfig.VERSION_NAME} · Built for your own music", color = Muted, fontSize = 11.sp)
         }
     }
     if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, title = { Text("Sign out?") },

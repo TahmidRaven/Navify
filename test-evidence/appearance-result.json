@@ -1,0 +1,40 @@
+{
+  "version": "0.1.3",
+  "emulator": "Navify_Visual_API36",
+  "serial": "emulator-5582",
+  "tests": 5,
+  "passed": true,
+  "capture": "PixelCopy of actual Android dialog window and full-display login; local sample state, no production account or server",
+  "dimensions": {
+    "width": 1080,
+    "height": 2400
+  },
+  "screenshot_sha256": "25166bf7788056ccec07d533a8bb3a9fddae79797d8ede8a642a4b55f7bb9082",
+  "login_screenshot_sha256": "6b08a9a1b276a95f83f258dd816f803fdc6e44c7ba003ff4f8e0452b0efb6f60",
+  "app_apk_sha256": "ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2",
+  "physical_phone_tested": false,
+  "visual_reviewed": true,
+  "time": "2026-12-08T13:24:03.587357",
+  "review_scope": "Native popup and example-address login images inspected; not physical-phone acceptance.",
+  "published_images": {
+    "now-playing-window.png": {
+      "path": "docs/images/0.1.3/now-playing-window.png",
+      "sha256": "25166bf7788056ccec07d533a8bb3a9fddae79797d8ede8a642a4b55f7bb9082"
+    },
+    "now-playing.png": {
+      "path": "docs/images/0.1.3/now-playing.png",
+      "sha256": "9aa924515a86b378c08db99ad3885f57cd00ccf2e6e069420b54ab585e2c8a8e"
+    },
+    "login.png": {
+      "path": "docs/images/0.1.3/login.png",
+      "sha256": "6b08a9a1b276a95f83f258dd816f803fdc6e44c7ba003ff4f8e0452b0efb6f60"
+    }
+  },
+  "popup_crop_bounds": [
+    15,
+    479,
+    1065,
+    2400
+  ],
+  "preview_derivative": "now-playing.png crops empty window margins and mattes native alpha onto Navify dark Ink; raw window PNG retained separately."
+}

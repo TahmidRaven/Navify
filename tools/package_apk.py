@@ -10,6 +10,16 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 project = Path(__file__).resolve().parents[1]
+
+
+def checksum(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 apk = project / 'app/build/outputs/apk/debug/app-debug.apk'
 metadata = json.loads((apk.parent / 'output-metadata.json').read_text())
 version = metadata['elements'][0]['versionName']
@@ -25,6 +35,38 @@ if not tests:
     raise RuntimeError('No unit test reports found')
 if any(int(test.attrib['failures']) or int(test.attrib['errors']) for test in tests):
     raise RuntimeError('Protocol tests are not passing; no delivery created')
+apk_sha = checksum(apk)
+native_path = project / 'test-evidence/native-test-result.json'
+native = json.loads(native_path.read_text()) if native_path.exists() else None
+if (not native or native.get('passed') is not True or native.get('tests') != 15
+        or native.get('app_apk_sha256') != apk_sha):
+    raise RuntimeError('Native tests failed, are incomplete, or belong to a different APK; rerun tools/device_test.py')
+appearance_path = project / 'test-evidence/appearance-result.json'
+appearance = json.loads(appearance_path.read_text()) if appearance_path.exists() else None
+if appearance is not None:
+    if (appearance.get('passed') is not True or appearance.get('tests') != 5
+            or appearance.get('app_apk_sha256') != apk_sha
+            or appearance.get('version') != version or appearance.get('visual_reviewed') is not True):
+        raise RuntimeError('Native visuals are failed, incomplete, stale or unreviewed; recapture and review before packaging')
+    published = appearance.get('published_images', {})
+    for name in ['now-playing-window.png', 'now-playing.png', 'login.png']:
+        image = project / 'docs/images' / version / name
+        recorded = published.get(name, {})
+        if (recorded.get('path') != image.relative_to(project).as_posix()
+                or not image.is_file() or recorded.get('sha256') != checksum(image)):
+            raise RuntimeError('Published native image is missing or changed; rerun tools/export_visuals.py and review')
+    if (published['now-playing-window.png']['sha256'] != appearance.get('screenshot_sha256')
+            or published['login.png']['sha256'] != appearance.get('login_screenshot_sha256')):
+        raise RuntimeError('Published native images do not match the captured evidence')
+files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=project)
+source_names = [name for name in files.decode('utf-8').split(chr(0)) if name]
+private_names = {'local.properties', 'toolchain.local.json', 'emulator.local.json',
+                 'visual-emulator.local.json', 'delivery.local.json'}
+for name in source_names:
+    path = Path(name)
+    if (any(part == '.env' or (part.startswith('.env.') and part != '.env.example') for part in path.parts)
+            or path.name in private_names or path.suffix.lower() in {'.jks', '.keystore'}):
+        raise RuntimeError('Private config or signing key found in source candidates; refusing to package it')
 config = json.loads((project / 'toolchain.local.json').read_text())
 env = dict(os.environ, JAVA_HOME=config['java_home'])
 env['PATH'] = str(Path(config['java_home']) / 'bin') + os.pathsep + env['PATH']
@@ -38,38 +80,24 @@ directory = project / 'releases' / f'{version}-debug-{timestamp}'
 directory.mkdir(parents=True)
 delivery = directory / f'Navify-{version}-debug.apk'
 shutil.copy2(apk, delivery)
+if checksum(delivery) != apk_sha:
+    raise RuntimeError('APK changed during packaging; no verified delivery created')
 source_zip = directory / f'Navify-{version}-source.zip'
-files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=project)
 with zipfile.ZipFile(source_zip, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
-    for name in files.decode('utf-8').split(chr(0)):
-        if not name:
-            continue
+    for name in source_names:
         path = project / name
-        if any(part == '.env' or (part.startswith('.env.') and part != '.env.example') for part in path.parts):
-            raise RuntimeError('Private environment file found in source candidates; refusing to package it')
         if path.is_file():
             archive.write(path, 'Navify/' + Path(name).as_posix())
-
-
-def checksum(path):
-    digest = hashlib.sha256()
-    with path.open('rb') as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 checksums = {path.name: checksum(path) for path in [delivery, source_zip]}
 (directory / 'SHA256SUMS.txt').write_text(''.join(f'{sha}  {name}\n' for name, sha in checksums.items()))
 (directory / 'signature.txt').write_text(result.stdout)
-native_path = project / 'test-evidence/native-test-result.json'
-native = json.loads(native_path.read_text()) if native_path.exists() else None
-if native and native.get('app_apk_sha256') != checksums[delivery.name]:
-    raise RuntimeError('Native test evidence belongs to a different APK; rerun tools/device_test.py')
 report = {'app': 'Navify', 'version': version, 'variant': 'personal debug build',
           'package': metadata['applicationId'], 'created_at': datetime.datetime.now().isoformat(),
           'unit_tests': {'tests': sum(int(test.attrib['tests']) for test in tests), 'failures': 0, 'errors': 0},
           'native_emulator_test': native,
+          'native_appearance': appearance,
           'checksums': checksums,
           'physical_phone_test': 'Not implied by this package. See DEVICE_TESTING.md and any recorded test results.'}
 (directory / 'delivery.json').write_text(json.dumps(report, indent=2))
