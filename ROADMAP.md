@@ -1,7 +1,7 @@
 # Navify iterations
 
-Current build/release: **v0.1.3**, version code **4**. Source, native screenshots
-and versioned APK delivery are maintained together for this iteration.
+Current build/release: **v0.1.4**, version code **5**. The Tabler asset migration
+has passing JVM/native tests and reviewed APK-bound Android screenshots.
 
 ## v0.1.0 — Native streaming foundation
 
@@ -67,6 +67,17 @@ built-in downloading/Downtify integration, or changes to the real server/library
   and APK/hash-bound metadata. The popup is a raw dialog-window PixelCopy plus a
   crop/dark-matte preview; login is a full-display capture with generic examples.
   Physical-phone acceptance remains pending.
+
+## v0.1.4 — Approved Tabler icon migration
+
+- Bundle 24 Tabler 3.56.0 native vectors, including repeat all/off and repeat one.
+- Preserve original branding, player layout, white circle, tint, hit targets,
+  accessibility descriptions, repeat position/modes and service-owned playback.
+- Keep original MIT SVGs/checksums and ship the license with the APK.
+- Verify assets, native callbacks, screen-off playback and actual Android captures.
+- Passed 28 JVM, 15 API-36 ATD and 5 focused appearance tests; reviewed and retained
+  native popup/login screenshots. Credit Tabler in README/source/release notes.
+- Offline song/playlist downloads remain a separate future iteration.
 
 ## Later iterations — not yet implemented
 

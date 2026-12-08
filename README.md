@@ -37,9 +37,9 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.1.3 (version code 4) — personal Android test build.**
-Get the versioned APK from the GitHub Release linked below. The source and native
-visuals for this iteration are included in the repository.
+**Current version: v0.1.4 (version code 5) — Tabler icon update.**
+Get the versioned APK from the GitHub Release linked below. Source, icon credits
+and actual Android screenshots are maintained together for this iteration.
 
 The user's phone screenshot exposed differences missed by v0.1.2's interaction
 tests: oversized square artwork, a thick default Material seek bar and readable
@@ -54,12 +54,17 @@ they are not HTML mockups. Settings now displays the actual build version.
 - Kotlin, Jetpack Compose, AndroidX Media3, OkHttp and Coil.
 - Android 8.0+ (API 26+); package `dev.sisyphus.navify`.
 
-**The Now Playing popup** uses white rounded transport
-controls and a dark translucent background. The repeat button, its far-right
-position and all playback behavior are unchanged. Other screens remain opaque.
-Verification passed: 25 JVM tests, all 15 API-36 ATD tests after a fresh cold boot,
-and all 5 focused appearance tests on the full Android visual emulator. An earlier
-ATD repeat froze; non-rendering ATD capture calls were removed and the final run passed.
+**The Now Playing popup** keeps white transport controls, a white circular
+play/pause button and a dark translucent background. The approved Tabler update
+replaces 24 UI glyphs, including `repeat` / `repeat-once`, but preserves repeat
+modes, tint, far-right position and playback behavior. Other screens remain opaque.
+Navify's brand mark is unchanged. This is an icon-asset change, not a download or
+offline-playback implementation.
+
+The app bundles native Compose vectors generated from pinned Tabler 3.56.0 SVGs
+(MIT), not an icon font, WebView or runtime download. See
+[asset provenance and regeneration](third_party/tabler/README.md).
+Material remains only for the original brand glyph and Compose components.
 
 The connection/login scope carried forward from v0.1.1 is:
 
@@ -77,13 +82,13 @@ See [ROADMAP.md](ROADMAP.md) for scope and [ARCHITECTURE.md](ARCHITECTURE.md) fo
 ownership and security boundaries. Offline downloads and durable queue restoration
 are not implemented.
 
-## Native Android screenshots — v0.1.3
+## Native Android screenshots — v0.1.4
 
 Actual popup/login composables captured on the API-36 visual emulator using local
 sample data. No real account or personal endpoints appear in these images.
 
-<img src="docs/images/0.1.3/now-playing.png" alt="Navify 0.1.3 native Now Playing popup" width="320">
-<img src="docs/images/0.1.3/login.png" alt="Navify 0.1.3 native login screen with example addresses" width="320">
+<img src="docs/images/0.1.4/now-playing.png" alt="Navify 0.1.4 native Now Playing popup with Tabler icons" width="320">
+<img src="docs/images/0.1.4/login.png" alt="Navify 0.1.4 native login screen with example addresses" width="320">
 
 The popup preview is cropped from its native Android dialog window and placed on
 a dark matte for viewing; the unmodified RGBA window capture is retained too.
@@ -93,8 +98,8 @@ a full-display Android capture. See
 
 ## Download and install
 
-Get **v0.1.3** from
-[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.1.3).
+Get **v0.1.4** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.1.4).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -105,10 +110,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.1.3 from a terminal:
+Download v0.1.4 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.3/Navify-0.1.3-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.4/Navify-0.1.4-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -155,6 +160,16 @@ Persistent account storage uses Keystore encryption; application backups are dis
 
 ## Verification and delivery
 
+**v0.1.4:** 28 JVM tests, all 15 API-36 native emulator tests and all 5 focused
+appearance tests passed, including
+display-off queue advancement, repeat modes/rightmost position and native seeking.
+The actual popup and example-address login captures were reviewed. Capture and
+test evidence match APK SHA-256
+`9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63`.
+Run `python tools/tabler_icons.py --check` to verify the 24 vendored SVG hashes,
+generated Compose vectors and bundled MIT license offline. New JVM coverage checks
+all vectors, filled/outline styles, repeat variants and RTL mirroring policy.
+
 **v0.1.3 verification:** 25 JVM tests, all 15 API-36 ATD tests after a fresh cold boot,
 and all 5 focused appearance tests on the full Android visual emulator passed.
 An earlier repeat timed out after a guest emulator stall. ATD screenshot calls
@@ -162,12 +177,10 @@ were removed, failed retries now invalidate stale evidence, and the final run pa
 The initial artwork test failed with a 1.0 square ratio before the compact-layout
 fix, then passed.
 The seek-bar test verifies a 3dp track, a 14dp round thumb and native SetProgress
-seeking. Actual Android popup and login captures were inspected and are bound to
-the APK hash in `test-evidence/appearance-result.json`. That report records a
-reviewed capture of APK SHA-256
-`ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`;
-it must not be silently reused for a rebuilt APK with a different hash. The visual
-emulator used for these captures is now stopped.
+seeking. Historical 0.1.3 captures belong to APK SHA-256
+`ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`.
+Current `test-evidence/appearance-result.json` identifies the new 0.1.4 capture;
+evidence must not be silently reused for a rebuilt APK with a different hash.
 
 Only one emulator's rendering has been reviewed. Runtime RTL gestures, real-art
 cropping, older-Android appearance and physical-phone blur/performance still need
@@ -245,3 +258,15 @@ release. Server delivery is a separate, explicitly authorized operation; app tes
 must never change the real Navidrome server, playlists or audio files.
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Icon credits
+
+Navify's UI icons come from **[Tabler Icons](https://tabler.io/icons)** by the
+[Tabler Icons contributors](https://github.com/tabler/tabler-icons), version
+**3.56.0**, licensed under **MIT**. We use 24 selected outline/filled SVGs,
+converted into bundled native Compose vectors; no runtime download is required.
+The original Navify equalizer brand glyph remains from Material Icons.
+
+Original SVGs, SHA-256 manifest and the full MIT notice are retained in
+[`third_party/tabler/`](third_party/tabler/README.md). The notice is also shipped
+inside the APK as `assets/tabler-LICENSE.txt`.

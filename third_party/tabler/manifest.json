@@ -1,0 +1,30 @@
+{
+  "version": "3.56.0",
+  "license": "MIT",
+  "sha256": {
+    "filled/player-play.svg": "2ba08da4e3f0d78b6a957e355c948bf8d5cd4241286aa8bb48a54d97e767929b",
+    "filled/player-pause.svg": "bb1386fd0e04b18f46d0399610b234cf7bca059638a3d3bd3f022ad54a48ac6b",
+    "outline/player-track-prev.svg": "ce4cc7d33489fbab6dbb30d080d91c98126e49aaf51e8a36a3d448b1730e8576",
+    "outline/player-track-next.svg": "1697503cbd9489da7bec0bb8af39e7140b45995f0c50390f00900eef1ee8a8eb",
+    "outline/arrows-shuffle.svg": "6abc64a0e763bf9c2fc72b1d2840540d369a24e9b6a019d98ae6926dd642cce0",
+    "outline/playlist.svg": "202872bebfd9950c7fb649315560589173f0e77e4a1927acd824bc1f6638499d",
+    "outline/heart.svg": "792ee4a8e053991aba1552bbefae32a25cf60804f61e9cff7b575d34ab8682ce",
+    "filled/heart.svg": "fda560a840160ff3a16adef70619cb0a627b41fd772f6dfbd2fa6ff3098f0876",
+    "outline/wave-sine.svg": "3121625e0464fa7d69c290b90e70b279a1b6d4356cc027566aa44fe5050e980e",
+    "outline/home.svg": "cb742a3b1aa0007ec0c3f26f898e5833c6e67476e136b8eae3c52e2f2c751b5c",
+    "outline/search.svg": "57e054b6c1508be40d5eba1ea434b702f5ff55dca04e28e5e3f22472c2f6176d",
+    "outline/music.svg": "223cd6fb311bb378b525a88126b1f6620aecbceba6c0139b4cc06c7e072ad2d5",
+    "outline/settings.svg": "f885061801bae8e3d0bcead9ee473f7831d8a5dfe78506a17f8202f7a1949505",
+    "outline/arrow-left.svg": "cca229008bada786cf2f052b5374047478562cb3de0ca1fe7b2a3db61882a2c0",
+    "outline/chevron-right.svg": "0142561fc2fd1b6a18b2cb0c08959b6037643aecf6adc6612aefe16ec4f39f0f",
+    "outline/refresh.svg": "9fc98696bf2fbdd64e4f258c615aec25462761c673a66ca88e9ce4f0184cab42",
+    "outline/x.svg": "445e1b53563ad7e089f94dee923c2ef3444c63d45294a733687471a76a3c3b8d",
+    "outline/logout.svg": "8ecb5c05b9b0c7b21e43cac7a449c6c03c7c3834338944759186b6f8b79892c6",
+    "outline/cloud.svg": "c4f9da1cdfa1ffe874580fce24905f42df1079fcaa56366911bde7d108a9e57e",
+    "outline/wifi.svg": "59f72a06513591963e7c2898eeded0717c3053f91d086560b59defa24da23a93",
+    "outline/eye.svg": "d74739aaa5c3e99e9b6519cd70089e550593b9495d39ac586de601c49ceaa9a6",
+    "outline/eye-off.svg": "0b761c8c6d812f3e40068454614b49e372df1546d74f718988365b423ff9adac",
+    "outline/repeat.svg": "ccd7241a24a1fb432d4c27d35db189e416e9f16859d43848c914d62f4daaacd3",
+    "outline/repeat-once.svg": "a1f281a7a5ff560c8ebc3a94cbfa003410621b9a5f6a775dceff49b8a4608fad"
+  }
+}

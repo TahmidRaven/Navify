@@ -4,7 +4,17 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.1.3 status
+## v0.1.4 status
+
+Current version **0.1.4 / code 5** applies the approved Tabler icon assets,
+including both repeat variants. All 28 JVM and 15 native API-36 ATD tests passed;
+all 5 focused visual-emulator tests also passed, and the native popup/login
+captures were reviewed. Evidence matches APK SHA-256
+`9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63`.
+The v0.1.3 results below do not certify this changed APK. Physical-phone
+acceptance remains pending; the versioned release is v0.1.4.
+
+## v0.1.3 status (historical)
 
 Current build: **0.1.3**, version code **4**. Final verification passed 25 JVM
 tests, 15 API-36 ATD tests and 5 focused appearance tests on the full Android visual

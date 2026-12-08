@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "emulator": "Navify_Visual_API36",
   "serial": "emulator-5582",
   "tests": 5,
@@ -9,25 +9,25 @@
     "width": 1080,
     "height": 2400
   },
-  "screenshot_sha256": "25166bf7788056ccec07d533a8bb3a9fddae79797d8ede8a642a4b55f7bb9082",
-  "login_screenshot_sha256": "6b08a9a1b276a95f83f258dd816f803fdc6e44c7ba003ff4f8e0452b0efb6f60",
-  "app_apk_sha256": "ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2",
+  "screenshot_sha256": "bb7ef1739e1787f3d71593749a09e996a25ceae4a52a372d9e89cbe185a82013",
+  "login_screenshot_sha256": "efdf53f0c30cb9eab05af376ad122ac6e093ceb4d6a8fd12a09091f831eb0dba",
+  "app_apk_sha256": "9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63",
   "physical_phone_tested": false,
   "visual_reviewed": true,
-  "time": "2026-12-08T13:24:03.587357",
+  "time": "2026-12-08T16:25:36.076284",
   "review_scope": "Native popup and example-address login images inspected; not physical-phone acceptance.",
   "published_images": {
     "now-playing-window.png": {
-      "path": "docs/images/0.1.3/now-playing-window.png",
-      "sha256": "25166bf7788056ccec07d533a8bb3a9fddae79797d8ede8a642a4b55f7bb9082"
+      "path": "docs/images/0.1.4/now-playing-window.png",
+      "sha256": "bb7ef1739e1787f3d71593749a09e996a25ceae4a52a372d9e89cbe185a82013"
     },
     "now-playing.png": {
-      "path": "docs/images/0.1.3/now-playing.png",
-      "sha256": "9aa924515a86b378c08db99ad3885f57cd00ccf2e6e069420b54ab585e2c8a8e"
+      "path": "docs/images/0.1.4/now-playing.png",
+      "sha256": "aa1cdc8a15583b653b1bde1cd3bc52d99133b7d0d51b560288c3d950015e8fb1"
     },
     "login.png": {
-      "path": "docs/images/0.1.3/login.png",
-      "sha256": "6b08a9a1b276a95f83f258dd816f803fdc6e44c7ba003ff4f8e0452b0efb6f60"
+      "path": "docs/images/0.1.4/login.png",
+      "sha256": "efdf53f0c30cb9eab05af376ad122ac6e093ceb4d6a8fd12a09091f831eb0dba"
     }
   },
   "popup_crop_bounds": [

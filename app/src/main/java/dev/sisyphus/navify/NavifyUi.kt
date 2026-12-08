@@ -19,14 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import android.os.Build
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -146,7 +139,7 @@ internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Uni
         OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text("Password") }, singleLine = true,
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), shape = RoundedCornerShape(16.dp),
-            trailingIcon = { IconButton(onClick = { visible = !visible }) { Icon(if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility, if (visible) "Hide password" else "Show password") } })
+            trailingIcon = { IconButton(onClick = { visible = !visible }) { Icon(if (visible) NavifyIcons.EyeOff else NavifyIcons.Eye, if (visible) "Hide password" else "Show password") } })
         if (insecure) TrustedHttpConsent(trustedNetwork) { trustedNetwork = it }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -174,9 +167,9 @@ internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Uni
 private fun ServerPresetButtons(home: String, tailscale: String, enabled: Boolean, select: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AssistChip(onClick = { select(tailscale) }, enabled = enabled && tailscale.isNotBlank(), label = { Text("Tailscale") },
-            leadingIcon = { Icon(Icons.Default.Cloud, null, Modifier.size(16.dp)) })
+            leadingIcon = { Icon(NavifyIcons.Cloud, null, Modifier.size(16.dp)) })
         AssistChip(onClick = { select(home) }, enabled = enabled && home.isNotBlank(), label = { Text("Home Wi-Fi") },
-            leadingIcon = { Icon(Icons.Default.Wifi, null, Modifier.size(16.dp)) })
+            leadingIcon = { Icon(NavifyIcons.Wifi, null, Modifier.size(16.dp)) })
     }
 }
 
@@ -208,8 +201,8 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
         Column {
             if (playback.song != null) MiniPlayer(playback, model.cover(playback.song?.coverArt), { showPlayer = true }, model::togglePlay, model::next)
             NavigationBar(containerColor = Ink, tonalElevation = 0.dp) {
-                listOf(Triple("home", "Home", Icons.Default.Home), Triple("search", "Search", Icons.Default.Search),
-                    Triple("library", "Library", Icons.Default.LibraryMusic)).forEach { (id, label, icon) ->
+                listOf(Triple("home", "Home", NavifyIcons.Home), Triple("search", "Search", NavifyIcons.Search),
+                    Triple("library", "Library", NavifyIcons.Library)).forEach { (id, label, icon) ->
                     NavigationBarItem(selected = tab == id, onClick = { tab = id; model.closeDetails() },
                         icon = { Icon(icon, label) }, label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFF19382F), selectedIconColor = Mint, selectedTextColor = Mint))
@@ -226,7 +219,7 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
                         Text(when (tab) { "search" -> "Find your sound"; "library" -> "Your library"; else -> "Made for your ears" },
                             fontSize = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
                     }
-                    IconButton(onClick = { showSettings = true }) { Icon(Icons.Default.Settings, "Settings", tint = Muted) }
+                    IconButton(onClick = { showSettings = true }) { Icon(NavifyIcons.Settings, "Settings", tint = Muted) }
                 }
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mint)
                 when (tab) {
@@ -255,7 +248,7 @@ private fun HomePage(state: LibraryState, model: MusicViewModel, mix: () -> Unit
                 Text("Let your library\ntake the lead.", fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp)
                 Spacer(Modifier.height(16.dp))
                 FilledTonalButton(onClick = mix, colors = ButtonDefaults.filledTonalButtonColors(containerColor = Mint, contentColor = Ink)) {
-                    Icon(Icons.Default.Shuffle, null, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)); Text("Play a quick mix", fontWeight = FontWeight.Bold)
+                    Icon(NavifyIcons.Shuffle, null, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)); Text("Play a quick mix", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -281,7 +274,7 @@ private fun HomePage(state: LibraryState, model: MusicViewModel, mix: () -> Unit
                 }
             }
         }
-        item { TextButton(onClick = model::refresh, modifier = Modifier.padding(horizontal = 14.dp)) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Refresh library") } }
+        item { TextButton(onClick = model::refresh, modifier = Modifier.padding(horizontal = 14.dp)) { Icon(NavifyIcons.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Refresh library") } }
     }
 }
 
@@ -300,10 +293,10 @@ private fun SearchPage(state: LibraryState, playback: PlaybackState, model: Musi
     Column {
         OutlinedTextField(state.searchQuery, model::search, Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp),
             singleLine = true, placeholder = { Text("Songs, artists, albums…") }, shape = RoundedCornerShape(18.dp),
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = { if (state.searchQuery.isNotEmpty()) IconButton(onClick = { model.search("") }) { Icon(Icons.Default.Close, "Clear search") } })
+            leadingIcon = { Icon(NavifyIcons.Search, null) },
+            trailingIcon = { if (state.searchQuery.isNotEmpty()) IconButton(onClick = { model.search("") }) { Icon(NavifyIcons.Close, "Clear search") } })
         if (state.searching) LoadingMessage()
-        else if (state.searchQuery.isBlank()) EmptyMessage("Your music, one search away", "Search the tracks on your own Navidrome server.", Icons.Default.Search)
+        else if (state.searchQuery.isBlank()) EmptyMessage("Your music, one search away", "Search the tracks on your own Navidrome server.", NavifyIcons.Search)
         else if (state.searchResults.isEmpty()) EmptyMessage("No matching songs", "Try a shorter title or an artist's name.")
         else SongList(state.searchResults, playback, model) { index -> play(state.searchResults, index, false) }
     }
@@ -316,10 +309,10 @@ private fun LibraryPage(state: LibraryState, playback: PlaybackState, model: Mus
     Column {
         Row(Modifier.padding(horizontal = 22.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!favorites, { favorites = false }, label = { Text("Playlists") })
-            FilterChip(favorites, { favorites = true }, label = { Text("Favorites") }, leadingIcon = { Icon(Icons.Default.Favorite, null, Modifier.size(16.dp)) })
+            FilterChip(favorites, { favorites = true }, label = { Text("Favorites") }, leadingIcon = { Icon(NavifyIcons.HeartFilled, null, Modifier.size(16.dp)) })
         }
         if (favorites) {
-            if (state.favorites.isEmpty()) EmptyMessage("Keep your favorites close", "Tap the heart in Now Playing to save a song.", Icons.Default.FavoriteBorder)
+            if (state.favorites.isEmpty()) EmptyMessage("Keep your favorites close", "Tap the heart in Now Playing to save a song.", NavifyIcons.Heart)
             else SongList(state.favorites, playback, model) { play(state.favorites, it, false) }
         } else LazyColumn(contentPadding = PaddingValues(bottom = 20.dp)) {
             items(state.playlists, key = { it.id }) { playlist ->
@@ -329,7 +322,7 @@ private fun LibraryPage(state: LibraryState, playback: PlaybackState, model: Mus
                         Text(playlist.name, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text("Playlist · ${playlist.count} songs", color = Muted, fontSize = 12.sp)
                     }
-                    Icon(Icons.Default.ChevronRight, null, tint = Muted)
+                    Icon(NavifyIcons.ChevronRight, null, tint = Muted)
                 }
             }
         }
@@ -344,7 +337,7 @@ private fun DetailPage(state: LibraryState, playback: PlaybackState, model: Musi
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF183830), Ink))).padding(horizontal = 22.dp)) {
-                IconButton(onClick = model::closeDetails, modifier = Modifier.offset(x = (-12).dp)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+                IconButton(onClick = model::closeDetails, modifier = Modifier.offset(x = (-12).dp)) { Icon(NavifyIcons.Back, "Back") }
                 Cover(model.cover(art), title, Modifier.size(204.dp).align(Alignment.CenterHorizontally), radius = 20)
                 Spacer(Modifier.height(24.dp))
                 Text(if (state.selectedPlaylist != null) "YOUR PLAYLIST" else "ALBUM", color = Mint, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
@@ -352,10 +345,10 @@ private fun DetailPage(state: LibraryState, playback: PlaybackState, model: Musi
                 Text("${state.detailSongs.size} songs" + (state.selectedAlbum?.artist?.let { " · $it" } ?: " · On your server"), Modifier.padding(top = 6.dp), color = Muted, fontSize = 13.sp)
                 Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(onClick = { play(state.detailSongs, 0, false) }, enabled = state.detailSongs.isNotEmpty(), modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp)) {
-                        Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Play", fontWeight = FontWeight.Bold)
+                        Icon(NavifyIcons.Play, null); Spacer(Modifier.width(6.dp)); Text("Play", fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(onClick = { play(state.detailSongs, 0, true) }, enabled = state.detailSongs.isNotEmpty(), modifier = Modifier.weight(1f).height(50.dp), shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, Color(0xFF40504C))) {
-                        Icon(Icons.Default.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
+                        Icon(NavifyIcons.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
                     }
                 }
             }
@@ -387,7 +380,7 @@ private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = 
             Text(song.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (active) Mint else Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(song.artist, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (active) Icon(Icons.Default.GraphicEq, "Current track", Modifier.size(18.dp), tint = Mint)
+        if (active) Icon(NavifyIcons.Wave, "Current track", Modifier.size(18.dp), tint = Mint)
         else Text(formatDuration(song.duration.toLong()), color = Muted, fontSize = 11.sp)
     }
 }
@@ -404,9 +397,9 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
             }
             IconButton(onClick = toggle, modifier = Modifier.semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }) {
                 if (playback.buffering) CircularProgressIndicator(Modifier.size(24.dp).padding(3.dp), strokeWidth = 2.dp)
-                else Icon(if (playback.wantsPlayback) Icons.Default.Pause else Icons.Default.PlayArrow, null)
+                else Icon(if (playback.wantsPlayback) NavifyIcons.Pause else NavifyIcons.Play, null)
             }
-            IconButton(onClick = next, enabled = playback.queue.isNotEmpty()) { Icon(Icons.Default.SkipNext, "Next") }
+            IconButton(onClick = next, enabled = playback.queue.isNotEmpty()) { Icon(NavifyIcons.Next, "Next") }
         }
         LinearProgressIndicator(progress = { (playback.positionMs.toFloat() / playback.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(2.dp), color = Mint, trackColor = Color.Transparent)
     }
@@ -444,7 +437,7 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
                 Text(song.artist, color = Muted, modifier = Modifier.padding(top = 5.dp), fontSize = 13.sp,
                     lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+            IconButton(onClick = toggleFavorite) { Icon(if (favorite) NavifyIcons.HeartFilled else NavifyIcons.Heart,
                 "Toggle favorite", Modifier.size(22.dp), tint = Mint) }
         }
         var scrubbing by remember(song.id) { mutableStateOf<Float?>(null) }
@@ -460,7 +453,7 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
             color = Muted, fontSize = 11.sp, modifier = Modifier.padding(bottom = 12.dp))
         playback.error?.let { ErrorCard(it) }
         TextButton(onClick = onQueue, modifier = Modifier.semantics { contentDescription = "Your queue · ${playback.queue.size} tracks" }) {
-            Icon(Icons.AutoMirrored.Filled.QueueMusic, null, Modifier.size(19.dp))
+            Icon(NavifyIcons.Queue, null, Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp)); Text("Your queue", fontSize = 13.sp, fontWeight = FontWeight.Normal)
         }
     }
@@ -513,15 +506,15 @@ internal fun NowPlayingDialog(onDismiss: () -> Unit, content: @Composable Column
 internal fun PlayerControls(playback: PlaybackState, toggleShuffle: () -> Unit, previous: () -> Unit,
     togglePlay: () -> Unit, next: () -> Unit, cycleRepeat: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        IconToggleButton(checked = playback.shuffle, onCheckedChange = { toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(Icons.Default.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Color.White) }
-        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(30.dp), tint = Color.White) }
+        IconToggleButton(checked = playback.shuffle, onCheckedChange = { toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(NavifyIcons.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Color.White) }
+        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(NavifyIcons.Previous, "Previous", Modifier.size(30.dp), tint = Color.White) }
         FilledIconButton(onClick = togglePlay, modifier = Modifier.size(72.dp).semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }, shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = NowPlayingPlayButtonColor, contentColor = Ink)) {
             if (playback.buffering) CircularProgressIndicator(Modifier.size(30.dp), color = Ink, strokeWidth = 3.dp)
-            else Icon(if (playback.wantsPlayback) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, Modifier.size(32.dp))
+            else Icon(if (playback.wantsPlayback) NavifyIcons.Pause else NavifyIcons.Play, null, Modifier.size(32.dp))
         }
-        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(30.dp), tint = Color.White) }
-        IconButton(onClick = cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) Icons.Default.RepeatOne else Icons.Default.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
+        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(NavifyIcons.Next, "Next", Modifier.size(30.dp), tint = Color.White) }
+        IconButton(onClick = cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) NavifyIcons.RepeatOne else NavifyIcons.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
     }
 }
 
@@ -553,8 +546,8 @@ private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismis
             Text("A real Android music player", fontWeight = FontWeight.Bold)
             Text("The queue lives in an Android media service, not a browser tab. Start playback once and use your lock-screen or notification controls.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
             Text("When away from home, keep Tailscale connected. Your phone's battery settings can still affect network access.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
-            OutlinedButton(onClick = { model.refresh(); onDismiss() }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Refresh library") }
-            TextButton(onClick = { confirmLogout = true }) { Icon(Icons.AutoMirrored.Filled.Logout, null); Spacer(Modifier.width(8.dp)); Text("Sign out and remove saved login") }
+            OutlinedButton(onClick = { model.refresh(); onDismiss() }, modifier = Modifier.fillMaxWidth()) { Icon(NavifyIcons.Refresh, null); Spacer(Modifier.width(8.dp)); Text("Refresh library") }
+            TextButton(onClick = { confirmLogout = true }) { Icon(NavifyIcons.Logout, null); Spacer(Modifier.width(8.dp)); Text("Sign out and remove saved login") }
             Text("Navify ${BuildConfig.VERSION_NAME} · Built for your own music", color = Muted, fontSize = 11.sp)
         }
     }
@@ -570,7 +563,7 @@ private fun Cover(url: String?, label: String, modifier: Modifier = Modifier, ra
         Color(0xFF594422) to Color(0xFF283B38), Color(0xFF493049) to Color(0xFF1C384D))
     val palette = palettes[(label.hashCode().toLong().let { if (it < 0) -it else it } % palettes.size).toInt()]
     Box(modifier.clip(RoundedCornerShape(radius.dp)).background(Brush.linearGradient(listOf(palette.first, palette.second))), contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.GraphicEq, null, Modifier.fillMaxSize(.40f), tint = Color.White.copy(alpha = .45f))
+        Icon(NavifyIcons.Wave, null, Modifier.fillMaxSize(.40f), tint = Color.White.copy(alpha = .45f))
         if (url != null) AsyncImage(model = url, contentDescription = label, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -584,7 +577,7 @@ private fun SectionTitle(title: String, subtitle: String) {
 }
 
 @Composable
-private fun EmptyMessage(title: String, subtitle: String, icon: ImageVector = Icons.Default.LibraryMusic) {
+private fun EmptyMessage(title: String, subtitle: String, icon: ImageVector = NavifyIcons.Library) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 42.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(icon, null, Modifier.size(42.dp), tint = Mint)
         Text(title, fontWeight = FontWeight.Bold, fontSize = 18.sp)

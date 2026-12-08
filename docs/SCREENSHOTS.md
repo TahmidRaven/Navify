@@ -1,6 +1,39 @@
 # Navify screenshots
 
-## 0.1.3 — Native Android captures
+## 0.1.4 — Tabler icons, actual Android captures
+
+The images in `docs/images/0.1.4/` were captured from the real popup/login
+composables on the owned full Google API-36 `Navify_Visual_API36` emulator,
+1080×2400 at 420 dpi. Local sample state only: no real account, library or personal
+server endpoints. They are **not HTML mockups**.
+
+All 28 JVM tests, 15 API-36 ATD tests and 5 focused appearance tests passed. The
+native popup and example-address login images were visually inspected.
+`test-evidence/appearance-result.json` records review, source/export hashes,
+crop bounds and matching APK SHA-256:
+
+`9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63`
+
+<img src="images/0.1.4/now-playing.png" alt="Native Navify 0.1.4 Now Playing with approved Tabler icons" width="400">
+<img src="images/0.1.4/login.png" alt="Native Navify 0.1.4 login with Tabler presets and generic addresses" width="320">
+
+[Unmodified 0.1.4 native dialog-window PNG](images/0.1.4/now-playing-window.png).
+The popup is a dialog-window PixelCopy, not a complete phone/backdrop capture.
+The display derivative crops empty window margins `[15, 479, 1065, 2400]` and
+mattes alpha onto `#0B0F12`; raw image 1080×2400 RGBA, display preview 1050×1921 RGB.
+Login is a full-display native screenshot. Capture mechanics/limits below still
+apply; these images do not prove physical-phone blur, real login or VPN behavior.
+
+Icon source: [Tabler Icons](https://tabler.io/icons), version 3.56.0, MIT.
+Original SVGs, license and generation details: [third_party/tabler](../third_party/tabler/README.md).
+Only the original Navify brand mark stays Material; repeat now uses Tabler.
+
+The captures show the popup, repeat-all state and login viewport, not every icon
+in every state. JVM asset/style tests also construct both repeat variants and all
+24 vectors; native interaction tests cycle all repeat modes. The HTML contact
+sheet is a separately labelled design comparison, not APK rendering evidence.
+
+## 0.1.3 — Native Android captures (historical)
 
 The files under `docs/images/0.1.3/` are captured from the actual Android
 composables on the dedicated full API-36 emulator, using local sample state.
@@ -9,9 +42,9 @@ real library or playback service is initialized by the capture fixture.
 
 Captured on the owned Google API-36 `Navify_Visual_API36` emulator (1080×2400,
 420 dpi), which is now stopped. All five focused appearance tests passed for this
-capture run, and the popup/login images were visually reviewed. Version and
-APK-bound metadata are in `test-evidence/appearance-result.json`, which records
-`visual_reviewed: true` and app APK SHA-256:
+capture run, and the popup/login images were visually reviewed. Historical
+[APK-bound metadata](https://github.com/TahmidRaven/Navify/blob/v0.1.3/test-evidence/appearance-result.json)
+records `visual_reviewed: true` and app APK SHA-256:
 
 `ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`
 

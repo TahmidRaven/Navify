@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
 project = Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable, str(project / 'tools/tabler_icons.py'), '--check'], cwd=project, check=True)
 
 
 def checksum(path):

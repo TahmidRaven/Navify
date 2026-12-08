@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.4 — 2026-12-08
+
+- Apply the approved Tabler Icons 3.56.0 assets to playback, navigation, queue,
+  favorites, connection presets, password visibility and artwork placeholders.
+- Use outline `repeat` / `repeat-once`, as approved after the first preview;
+  preserve modes, tint, callbacks and rightmost placement.
+- Keep the original Navify brand mark, white circular play/pause control, native
+  seek bar, layout and scoped Now Playing translucency unchanged.
+- Vendor 24 original MIT-licensed SVGs and hashes, generate bundled native Compose
+  vectors reproducibly, and include the license in the APK. No runtime fetching.
+- Add asset/style/mirroring JVM tests. All 28 JVM, 15 API-36 ATD and 5 focused
+  appearance tests pass; actual Android popup/login captures were reviewed and
+  retained under `docs/images/0.1.4/`, tied to the tested APK hash.
+- Credit Tabler Icons and its MIT-licensed source in the GitHub README and release
+  notes. Offline downloads remain planned, not implemented.
+
 ## 0.1.3 — 2026-12-08
 
 - Reproduced the user's screenshot mismatch with a failing native artwork-ratio

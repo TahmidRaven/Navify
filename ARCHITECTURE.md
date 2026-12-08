@@ -1,10 +1,16 @@
 # Navify architecture
 
-Current version: **v0.1.3**, Android version code **4**. Settings reads
+Current version: **v0.1.4**, Android version code **5**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
 ## System boundary
+
+UI icon artwork is bundled as native `ImageVector`s in `NavifyIcons.kt`, generated
+from 24 pinned Tabler 3.56.0 SVGs. `third_party/tabler/` retains original assets,
+checksums and MIT notice; the notice is also bundled inside the APK. Back, logout
+and queue preserve their existing auto-mirroring policy. Playback ownership,
+protocol, credentials and storage are unaffected by this asset-only iteration.
 
 Navify is the listening client, not the music acquisition or storage service:
 
@@ -136,6 +142,9 @@ screens while the popup is closed or change native playback ownership.
   An earlier repeat froze; ATD no longer attempts non-rendering screenshot calls.
   Failed/incomplete retries invalidate old evidence and packaging checks APK and
   reviewed-image hashes before creating a delivery.
+- v0.1.4 passed 28 JVM, 15 ATD and 5 focused appearance tests, with new reviewed
+  native popup/login captures bound to the Tabler APK. SVG checksums, generated
+  vectors and the APK's MIT notice are verified before packaging.
 - Native popup images capture the Android dialog window with PixelCopy, not the
   complete display/backdrop; a cropped/matted preview is labelled separately.
   They do not independently prove the Scaffold blur on a physical phone.

@@ -5,8 +5,8 @@
   "tests": 15,
   "scope": "Display-off playback; login/Keystore; transport/repeat; compact native artwork, thin seek-bar geometry/native seeking, scoped backdrop and native popup fixture",
   "physical_phone_tested": false,
-  "app_apk_sha256": "ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2",
+  "app_apk_sha256": "9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63",
   "test_apk_sha256": "3df1d12d6e404868500bd11c15acdf4a9d037acc921cccd4e7a8269dd8f1c665",
-  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-135124.txt",
-  "time": "2026-12-08T13:51:24.345058"
+  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-162433.txt",
+  "time": "2026-12-08T16:24:34.220510"
 }

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navify · Tabler icon proposal</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:#0b0f12; color:#f5faf7; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    [hidden] { display:none !important; }
+    main { max-width:1050px; padding:32px 24px 40px; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:start; gap:16px; flex-wrap:wrap; margin-bottom:26px; }
+    .eyebrow { color:#2be3a7; font-size:11px; letter-spacing:2px; margin-bottom:8px; }
+    h1 { font-size:28px; font-weight:500; margin:0 0 8px; letter-spacing:-.6px; }
+    .sub { color:#adbbb8; font-size:13px; line-height:1.5; margin:0; }
+    .badge { font-size:11px; color:#afc3bc; padding:8px 10px; border:1px solid #2b3d36; border-radius:20px; }
+    button, select { font:inherit; color:inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid #2be3a7; outline-offset:4px; }
+    button { cursor:pointer; }
+    .demo { max-width:460px; margin:0 auto 28px; padding:20px 20px 14px; border-radius:22px; background:#101b1b; }
+    .demo-head { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#adbbb8; font-size:12px; }
+    select { max-width:100%; background:#182521; border:1px solid #32433c; border-radius:8px; padding:8px; font-size:12px; }
+    .controls { display:grid; grid-template-columns:1fr 1fr 72px 1fr 1fr; align-items:center; margin-top:20px; }
+    .controls button { display:grid; place-items:center; width:44px; height:48px; justify-self:center; padding:0; border:0; background:transparent; border-radius:50%; color:#f5faf7; }
+    .glyph { display:inline-block; width:28px; height:28px; flex-shrink:0; background:currentColor; mask:var(--glyph) center / contain no-repeat; -webkit-mask:var(--glyph) center / contain no-repeat; }
+    .controls .play { width:72px; height:72px; color:#101b1b; background:#f5faf7; }
+    .controls .play .glyph { width:32px; height:32px; }
+    .controls [aria-pressed="true"], .controls .repeat-on { color:#2be3a7; }
+    .controls button:active { transform:scale(.96); }
+    .demo-status { text-align:center; margin:14px 0 0; color:#adbbb8; font-size:11px; min-height:17px; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px; }
+    .toolbar p { margin:0; font-size:12px; color:#adbbb8; }
+    .filters { display:flex; gap:6px; flex-wrap:wrap; }
+    .filter { padding:8px 11px; border-radius:20px; border:1px solid #293b34; background:transparent; color:#aebeb8; font-size:12px; min-height:38px; }
+    .filter[aria-pressed="true"] { color:#2be3a7; border-color:#2d6952; background:#142d23; }
+    .catalog { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .item { min-width:0; padding:16px 12px 14px; border:1px solid #26342f; border-radius:14px; background:#11191a; }
+    .item.kept { border-color:#275343; }
+    .item h2 { font-weight:500; font-size:13px; margin:0 0 15px; }
+    .pair { display:grid; grid-template-columns:1fr 15px 1fr; align-items:center; gap:5px; }
+    .specimen { display:flex; min-width:0; flex-direction:column; align-items:center; gap:10px; }
+    .specimen .glyph { width:32px; height:32px; }
+    .specimen.old { color:#84958f; }
+    .specimen.new { color:#f5faf7; }
+    .item.kept .specimen.new { color:#2be3a7; }
+    .direction { color:#5f746c; font-size:17px; text-align:center; }
+    .label { font-size:10px; text-transform:uppercase; letter-spacing:.7px; }
+    .names { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:13px; color:#9cafA6; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+    .names span:last-child { text-align:right; color:#cedbd5; }
+    .names a { color:inherit; text-decoration:none; }
+    .names a:hover { text-decoration:underline; }
+    .kept-label { display:inline-block; margin-top:9px; font-size:10px; color:#2be3a7; }
+    footer { margin-top:24px; color:#9cafA6; font-size:12px; line-height:1.6; }
+    footer a { color:#b6d2c5; }
+    details { margin-top:14px; }
+    pre { max-height:220px; overflow:auto; white-space:pre-wrap; font-size:11px; }
+    @media(max-width:800px) { .catalog { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:580px) { main { padding:24px 14px; } .catalog { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } h1 { font-size:25px; } .demo { padding:16px 10px 14px; } }
+    @media(pointer:coarse) { .filter, select { min-height:44px; } }
+    @media(prefers-reduced-motion:reduce) { .controls button:active { transform:none; } }
+  </style>
+</head>
+<body>
+<main id="navify-icon-proposal">
+  <header>
+    <div><div class="eyebrow">NAVIFY / ICON SELECTION</div><h1>Material → Tabler</h1><p class="sub">Actual icon artwork, not look-alikes. Softer outlines, no box-shaped controls.</p></div>
+    <span class="badge">Proposal only · APK unchanged</span>
+  </header>
+  <section class="demo" aria-label="Playback icon comparison">
+    <div class="demo-head"><span>Try the player controls</span><label><span class="sr-label" hidden>Icon family</span><select id="family" aria-label="Player icon family"><option value="new">Tabler proposal</option><option value="old">Current Material family</option></select></label></div>
+    <div class="controls">
+      <button id="shuffle" type="button" aria-label="Shuffle" aria-pressed="false"><span class="glyph" aria-hidden="true"></span></button>
+      <button id="previous" type="button" aria-label="Previous track"><span class="glyph" aria-hidden="true"></span></button>
+      <button id="play" class="play" type="button" aria-label="Play"><span class="glyph" aria-hidden="true"></span></button>
+      <button id="next" type="button" aria-label="Next track"><span class="glyph" aria-hidden="true"></span></button>
+      <button id="repeat" class="repeat-on" type="button" aria-label="Repeat all. Change repeat mode"><span class="glyph" aria-hidden="true"></span></button>
+    </div>
+    <p class="demo-status" id="demo-status" aria-live="polite">Repeat all · Tabler repeat</p>
+  </section>
+  <div class="toolbar"><div class="filters" role="group" aria-label="Icon categories"></div><p>Left: current Material · Right: proposed Tabler</p></div>
+  <div class="catalog" aria-label="Current and proposed icon list"></div>
+  <footer>
+    Repeat uses Tabler repeat / repeat-once; modes, tint and rightmost position stay unchanged. Navify’s brand mark stays unchanged. The play button remains a white circle.<br>
+    Source families: Tabler <span id="tabler-version"></span> (MIT); Material Design SVG <span id="material-version"></span> (Apache-2.0). Current-family examples use the app’s Filled/Round variants.
+    <details><summary>Sources &amp; licenses</summary><p><a href="https://tabler.io/icons" target="_blank" rel="noreferrer">Tabler gallery</a> · <a href="https://github.com/tabler/tabler-icons" target="_blank" rel="noreferrer">Tabler source</a> · <a href="https://github.com/marella/material-design-icons" target="_blank" rel="noreferrer">Material SVG source</a></p><div id="licenses"></div></details>
+  </footer>
+</main>
+<script>
+/*__ICON_DATA__*/
+(() => {
+  const root = document.getElementById('navify-icon-proposal');
+  const get = id => root.querySelector('#' + id);
+  const rows = ICON_DATA.rows;
+  const byId = Object.fromEntries(rows.map(row => [row.id, row]));
+  const state = { family:'new', playing:false, shuffle:false, repeat:1, group:'All' };
+  const setGlyph = (element, data) => element.style.setProperty('--glyph', 'url("' + data + '")');
+  get('tabler-version').textContent = ICON_DATA.tablerVersion;
+  get('material-version').textContent = ICON_DATA.materialVersion;
+  for (const [name, license] of Object.entries(ICON_DATA.licenses)) {
+    const heading = document.createElement('h3'); heading.textContent = name;
+    const pre = document.createElement('pre'); pre.textContent = license;
+    get('licenses').append(heading, pre);
+  }
+  for (const row of rows) {
+    const article = document.createElement('article'); article.className = 'item' + (row.kept ? ' kept' : ''); article.dataset.group = row.group;
+    const title = document.createElement('h2'); title.textContent = row.label;
+    const pair = document.createElement('div'); pair.className = 'pair';
+    for (const [family, label] of [['old','Current'], ['new',row.kept ? 'Kept' : 'Tabler']]) {
+      if (family === 'new') { const arrow = document.createElement('span'); arrow.className = 'direction'; arrow.textContent = row.kept ? '=' : '→'; arrow.setAttribute('aria-hidden','true'); pair.append(arrow); }
+      const specimen = document.createElement('div'); specimen.className = 'specimen ' + family;
+      const mark = document.createElement('span'); mark.className = 'glyph'; mark.setAttribute('aria-hidden','true'); setGlyph(mark,row[family + 'Image']);
+      const caption = document.createElement('span'); caption.className = 'label'; caption.textContent = label;
+      specimen.append(mark,caption); pair.append(specimen);
+    }
+    const names = document.createElement('div'); names.className = 'names';
+    const oldName = document.createElement('span'); oldName.textContent = row.oldName;
+    const newName = document.createElement('span');
+    if (row.page) { const link = document.createElement('a'); link.href = row.page; link.target = '_blank'; link.rel = 'noreferrer'; link.textContent = row.newName + (row.newStyle === 'filled' ? ' · filled' : ''); newName.append(link); }
+    else newName.textContent = 'unchanged';
+    names.append(oldName,newName); article.append(title,pair,names); root.querySelector('.catalog').append(article);
+  }
+  for (const group of ['All','Playback','Navigation','Connection','Keep unchanged']) {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'filter'; button.textContent = group;
+    button.addEventListener('click', () => { state.group = group; render(); });
+    root.querySelector('.filters').append(button);
+  }
+  function render() {
+    get('family').value = state.family;
+    const image = id => byId[id][state.family === 'new' ? 'newImage' : 'oldImage'];
+    for (const id of ['shuffle','previous','next']) setGlyph(get(id).querySelector('.glyph'),image(id));
+    setGlyph(get('play').querySelector('.glyph'), image(state.playing ? 'pause' : 'play'));
+    get('play').setAttribute('aria-label',state.playing ? 'Pause' : 'Play');
+    get('shuffle').setAttribute('aria-pressed',String(state.shuffle));
+    setGlyph(get('repeat').querySelector('.glyph'),image(state.repeat === 2 ? 'repeat-one' : 'repeat'));
+    get('repeat').classList.toggle('repeat-on',state.repeat !== 0);
+    const mode = ['Repeat off','Repeat all','Repeat one'][state.repeat];
+    get('repeat').setAttribute('aria-label',mode + '. Change repeat mode');
+    get('demo-status').textContent = mode + ' · ' + (state.family === 'new' ? 'Tabler ' + byId[state.repeat === 2 ? 'repeat-one' : 'repeat'].newName : 'current Material icon');
+    root.querySelectorAll('.filter').forEach(button => button.setAttribute('aria-pressed',String(button.textContent === state.group)));
+    root.querySelectorAll('.item').forEach(item => { item.hidden = state.group !== 'All' && item.dataset.group !== state.group; });
+  }
+  get('family').addEventListener('change',event => { state.family = event.target.value; render(); });
+  get('play').addEventListener('click',() => { state.playing = !state.playing; render(); });
+  get('shuffle').addEventListener('click',() => { state.shuffle = !state.shuffle; render(); });
+  get('repeat').addEventListener('click',() => { state.repeat = (state.repeat + 1) % 3; render(); });
+  for (const id of ['previous','next']) get(id).addEventListener('click',() => { get('demo-status').textContent = (id === 'previous' ? 'Previous' : 'Next') + ' button preview · no audio plays'; });
+  render();
+})();
+</script>
+</body>
+</html>
