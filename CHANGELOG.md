@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+
+- Implement explicit song and playlist/album downloads with Media3 DownloadManager
+  and a foreground data-sync download service, progress, pause/retry and removal.
+- Add a Downloads tab and no-login entry; complete audio works without a server
+  ping. Preserve collection order and duplicate tracks in SQLite.
+- Prefer complete local copies; a cache-only data source prevents offline playback
+  from requesting the network or treating partial files as ready.
+- Keep signed URLs/credentials out of the index and cache redirect metadata;
+  resolve fresh authentication in memory from session/Keystore credentials.
+- Add default unmetered-network requirements, configurable storage caps and local
+  artwork. Sign out stops downloads/revokes credentials but retains local audio.
+- Add Tabler download/trash/check assets and mock-server/UI/airplane-mode tests.
+- Pass 32 JVM, 21 native and 6 appearance tests against the same APK; retain
+  reviewed native Downloads/player/login images under `docs/images/0.2.0/`.
+- Keep emulator airplane-mode tests observable through a verified loopback ADB
+  transport; capture Downloads with root PixelCopy after rejecting a blank race.
+- Handle Android data-sync timeout by pausing downloads and stopping the service;
+  include the permission needed by older-Android persisted download scheduling.
+
 ## 0.1.4 — 2026-12-08
 
 - Apply the approved Tabler Icons 3.56.0 assets to playback, navigation, queue,

@@ -88,7 +88,7 @@ class NowPlayingAppearanceTest {
                         Text("Locally generated preview · no server connection", color = Color.White)
                     }
                     NowPlayingDialog({}) {
-                        NowPlayingContent(playback, null, true, {}, {}, {}) {
+                        NowPlayingContent(playback, null, true, {}, {}, {}, onDownload = {}) {
                             PlayerControls(playback, {}, {}, {}, {}, {})
                         }
                     }
@@ -106,7 +106,7 @@ class NowPlayingAppearanceTest {
             MaterialTheme(colorScheme = NavifyColors) {
                 Surface(Modifier.fillMaxSize(), color = NavifyColors.background) {
                     LoginScreen(LibraryState(), { _, _ -> }, {}, {},
-                        homePreset = "http://192.168.0.100:4533", tailscalePreset = "http://100.64.0.10:4533")
+                        homePreset = "http://192.168.0.100:4533", tailscalePreset = "http://100.64.0.10:4533", onDownloads = {}, downloadedCount = 3)
                 }
             }
         }
@@ -114,6 +114,31 @@ class NowPlayingAppearanceTest {
         compose.onNodeWithText("Tailscale").assertIsDisplayed()
         compose.waitForIdle()
         exportCapture("login-native")
+    }
+
+    @Test fun captureActualNativeDownloadsWithoutAccount() {
+        val owner = "0".repeat(64)
+        val songs = listOf("Evening stillness", "Morning light", "Open skies").mapIndexed { index, title ->
+            OfflineTrack(owner, Song("preview-$index", title, "Your music library", offlineKey = offlineKey(owner, "preview-$index")))
+        }
+        compose.setContent {
+            MaterialTheme(colorScheme = NavifyColors) {
+                Surface(Modifier.fillMaxSize(), color = NavifyColors.background) {
+                    Box(Modifier.padding(top = 32.dp)) {
+                        DownloadsScreen(OfflineState(entries = listOf(
+                            OfflineEntry(songs[0], "Downloaded · ready offline", bytes = 12_000_000, ready = true),
+                            OfflineEntry(songs[1], "Downloading", percent = 62f, bytes = 6_000_000, active = true),
+                            OfflineEntry(songs[2], "Waiting for Wi-Fi / unmetered network", active = true)),
+                            collections = listOf(OfflineCollection("preview", "Evening playlist", songs.map { it.key })),
+                            usedBytes = 18_000_000, loading = false), { _, _ -> }, {}, {}, {}, {}, { _, _ -> })
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Your downloads").assertIsDisplayed()
+        compose.onNodeWithText("Play all downloaded · 1").assertIsDisplayed()
+        compose.waitForIdle()
+        exportCapture("downloads-native")
     }
 
     private fun exportCapture(name: String) {
@@ -124,17 +149,19 @@ class NowPlayingAppearanceTest {
         if (!required) return
         // PixelCopy the actual dialog window: a whole-display capture can race
         // the dialog surface and show only the blurred activity underneath it.
-        val screenshot = if (name == "now-playing-native")
-            compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
-        else instrumentation.uiAutomation.takeScreenshot()
+        val screenshot = when (name) {
+            "now-playing-native" -> compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+            "downloads-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
+            else -> instrumentation.uiAutomation.takeScreenshot()
+        }
         if (required) assertNotNull("Visual emulator must provide a rendered capture", screenshot)
         if (screenshot != null) {
             try {
                 val output = File(instrumentation.targetContext.getExternalFilesDir(null), "$name.png")
                 output.outputStream().use { screenshot.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 if (required) {
-                    val levels = (0..10).flatMap { y -> (0..10).map { x ->
-                        val pixel = screenshot.getPixel(x * (screenshot.width - 1) / 10, y * (screenshot.height - 1) / 10)
+                    val levels = (0..160).flatMap { y -> (0..160).map { x ->
+                        val pixel = screenshot.getPixel(x * (screenshot.width - 1) / 160, y * (screenshot.height - 1) / 160)
                         maxOf(android.graphics.Color.red(pixel), android.graphics.Color.green(pixel), android.graphics.Color.blue(pixel))
                     } }
                     assertTrue("Capture must contain rendered UI, not a flat black frame", levels.max() - levels.min() > 40)

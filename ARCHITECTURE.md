@@ -1,16 +1,38 @@
 # Navify architecture
 
-Current version: **v0.1.4**, Android version code **5**. Settings reads
+Current version: **v0.2.0**, Android version code **6**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
 ## System boundary
 
 UI icon artwork is bundled as native `ImageVector`s in `NavifyIcons.kt`, generated
-from 24 pinned Tabler 3.56.0 SVGs. `third_party/tabler/` retains original assets,
+from 27 pinned Tabler 3.56.0 SVGs. `third_party/tabler/` retains original assets,
 checksums and MIT notice; the notice is also bundled inside the APK. Back, logout
 and queue preserve their existing auto-mirroring policy. Playback ownership,
-protocol, credentials and storage are unaffected by this asset-only iteration.
+protocol and encrypted login contracts remain native.
+
+### Offline ownership (v0.2.0)
+
+`OfflineDownloadService` owns foreground data-sync downloads through a process-wide
+Media3 `DownloadManager`. `OfflineLibrary` owns a non-evicting `SimpleCache` under
+app-private files, a SQLite DownloadIndex for metadata, a SQLite collection-order
+catalog and local artwork. Only completed downloads with all cache spans present
+are playable. `PlaybackService` selects a cache-only source for `navify-offline:`
+items; missing bytes cannot trigger a network request.
+
+Download request URIs use opaque account-scoped IDs. Credentials and signed stream
+URLs are generated only inside the HTTP data source, whose reported URI remains
+the opaque request URI: Media3 cannot persist a signed redirect URI. Session-only
+credentials stay in memory; saved credentials are obtained from the existing
+Keystore vault only when an unfinished download needs HTTP. Explicit sign out
+stops unfinished downloads and disables credential resolution. Local audio remains
+available until explicitly removed or the app is uninstalled/cleared.
+
+UI startup can open Downloads without authentication and avoids a saved-account
+ping when complete local audio exists. Online reconnection remains explicit in
+that case. Playback queues remain service-owned but are not restored after process
+death; persisted download collections can start a new offline queue.
 
 Navify is the listening client, not the music acquisition or storage service:
 
@@ -153,6 +175,9 @@ screens while the popup is closed or change native playback ownership.
 
 ## Known limits
 
-Streaming only; no offline downloads, durable queue restoration, Android Auto or
-playlist editing yet. A native foreground service is not a promise to override
+Offline downloads are included in v0.2.0, with 32 JVM, 21 native and 6 appearance
+tests passing against the same APK. Real phone, storage exhaustion, metered network
+transitions and older Android restart scheduling still need device acceptance.
+No durable playback-queue restoration, Android Auto or playlist editing yet.
+A native foreground service is not a promise to override
 every Android battery policy or keep a separately installed VPN alive.

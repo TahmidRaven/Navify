@@ -1,6 +1,44 @@
 # Navify screenshots
 
-## 0.1.4 — Tabler icons, actual Android captures
+## 0.2.0 — Actual Android Downloads, player and login
+
+The images under `docs/images/0.2.0/` come from the production composables running
+on the owned Google API-36 `Navify_Visual_API36` emulator (1080×2400, 420 dpi).
+All **6 focused appearance tests passed**, and these images were reviewed.
+All **32 JVM and 21 native tests** also passed against this exact APK, including
+the real download-service enqueue path and offline screen-off queue advancement.
+They are **not HTML mockups**. No production ViewModel, real account or real
+server/library is initialized by the appearance fixture.
+
+Capture metadata and reviewed image hashes are in
+`test-evidence/appearance-result.json`, tied to APK SHA-256:
+
+`226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125`
+
+<img src="images/0.2.0/downloads.png" alt="Native Navify 0.2.0 Downloads screen with local sample state" width="320">
+<img src="images/0.2.0/now-playing.png" alt="Native Navify 0.2.0 player with Download song action" width="320">
+<img src="images/0.2.0/login.png" alt="Native Navify 0.2.0 no-login Downloads entry and generic example address" width="320">
+
+- **Downloads:** 1080×2400 RGBA PixelCopy of the actual Compose root, not a full
+  phone/display frame. Titles, byte counts, playlist membership and progress are
+  injected sample state; the screenshot itself is not proof of network download
+  completion. Separate mock-server/native playback tests cover functionality.
+- **Player:** [raw RGBA dialog-window capture](images/0.2.0/now-playing-window.png)
+  is 1080×2400. The 1050×2047 RGB display derivative crops empty window margins
+  `[15, 353, 1065, 2400]` and mattes alpha onto `#0B0F12`. It does not show the
+  underlying library or independently prove blur on a phone.
+- **Login:** full-display RGB native capture, 1080×2400, generic example address,
+  empty credentials and illustrative downloaded count. The form scrolls.
+
+An initial whole-display Downloads capture raced composition and was rejected as
+blank. The capture now uses PixelCopy of the Compose root and retains a non-flat
+pixel check; rejected images are not published as evidence.
+
+The HTML `design/offline-downloads.html` remains a labelled design mockup. Real
+phone rendering/battery/VPN, old Android, RTL gestures and non-default font scales
+remain separate acceptance work. Icon source is credited below and in README.
+
+## 0.1.4 — Tabler icons, actual Android captures (historical)
 
 The images in `docs/images/0.1.4/` were captured from the real popup/login
 composables on the owned full Google API-36 `Navify_Visual_API36` emulator,
@@ -9,7 +47,7 @@ server endpoints. They are **not HTML mockups**.
 
 All 28 JVM tests, 15 API-36 ATD tests and 5 focused appearance tests passed. The
 native popup and example-address login images were visually inspected.
-`test-evidence/appearance-result.json` records review, source/export hashes,
+[Historical 0.1.4 metadata](https://github.com/TahmidRaven/Navify/blob/v0.1.4/test-evidence/appearance-result.json) records review, source/export hashes,
 crop bounds and matching APK SHA-256:
 
 `9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63`

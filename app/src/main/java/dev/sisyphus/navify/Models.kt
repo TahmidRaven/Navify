@@ -12,6 +12,8 @@ data class Song(
     val coverArt: String? = null,
     val duration: Int = 0,
     val starred: Boolean = false,
+    // Opaque account-scoped cache key, never an authenticated URL.
+    val offlineKey: String? = null,
 )
 
 data class MusicPlaylist(

@@ -29,6 +29,7 @@ ICONS = {
     'Cloud': ('outline', 'cloud'), 'Wifi': ('outline', 'wifi'),
     'Eye': ('outline', 'eye'), 'EyeOff': ('outline', 'eye-off'),
     'Repeat': ('outline', 'repeat'), 'RepeatOne': ('outline', 'repeat-once'),
+    'Download': ('outline', 'download'), 'Trash': ('outline', 'trash'), 'Check': ('outline', 'check'),
 }
 
 

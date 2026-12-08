@@ -25,6 +25,9 @@
     "outline/eye.svg": "d74739aaa5c3e99e9b6519cd70089e550593b9495d39ac586de601c49ceaa9a6",
     "outline/eye-off.svg": "0b761c8c6d812f3e40068454614b49e372df1546d74f718988365b423ff9adac",
     "outline/repeat.svg": "ccd7241a24a1fb432d4c27d35db189e416e9f16859d43848c914d62f4daaacd3",
-    "outline/repeat-once.svg": "a1f281a7a5ff560c8ebc3a94cbfa003410621b9a5f6a775dceff49b8a4608fad"
+    "outline/repeat-once.svg": "a1f281a7a5ff560c8ebc3a94cbfa003410621b9a5f6a775dceff49b8a4608fad",
+    "outline/download.svg": "cbd1714bda2ebd0fa70ab725a6845be0853ba908b2c05a7cadf2ba4fef41cbdf",
+    "outline/trash.svg": "94176fd47075e845088ac13745104d722daae7fa8be94ae9665c143f8e2705a7",
+    "outline/check.svg": "012d69548a769f4287e0af4c535b2cdf6e40457651de8078c4e588f0488952d6"
   }
 }

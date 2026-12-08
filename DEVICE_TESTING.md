@@ -4,7 +4,31 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.1.4 status
+## v0.2.0 status
+
+Current version **0.2.0 / code 6** adds song/collection downloads and no-login
+offline playback. **32 JVM, 21 native API-36 and 6 focused appearance tests pass**.
+Tests use a loopback mock server and generated audio, never a real account/library.
+Reviewed Downloads/player/login images and the tests match APK SHA-256
+`226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125`.
+Physical-phone acceptance remains pending; the versioned release is v0.2.0.
+
+The focused offline run passed download/reopen-without-login, removal, byte-range
+resume and actual-service queue advancement with airplane mode enabled, the mock
+server stopped and display off. The initial whole-suite run lost its default ADB
+transport during airplane mode, so it is not a passing result. The runner now
+verifies and uses the owned emulator's explicit loopback transport; the final full
+21-test run passed, including real foreground download-service enqueue and
+saved-order persistence. The native screenshots were recaptured/reviewed against
+the identical final APK. Initial failures were not reused as passing evidence.
+
+Still requiring device acceptance: real-server formats/artwork, metered-network
+transitions, low-disk/storage-cap exhaustion, Android's long-running data-sync
+quota and older-Android restart scheduling. Airplane-mode tests use an owned
+emulator, not a physical phone. A local catalog reopen/ViewModel recreation is
+tested; complete process-death queue restoration is not implemented.
+
+## v0.1.4 status (historical)
 
 Current version **0.1.4 / code 5** applies the approved Tabler icon assets,
 including both repeat variants. All 28 JVM and 15 native API-36 ATD tests passed;

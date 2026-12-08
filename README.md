@@ -37,9 +37,9 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.1.4 (version code 5) — Tabler icon update.**
-Get the versioned APK from the GitHub Release linked below. Source, icon credits
-and actual Android screenshots are maintained together for this iteration.
+**Current version: v0.2.0 (version code 6) — offline downloads.**
+Song and collection downloads, no-login local playback and download management
+are included in this version. Get the APK from the versioned GitHub Release below.
 
 The user's phone screenshot exposed differences missed by v0.1.2's interaction
 tests: oversized square artwork, a thick default Material seek bar and readable
@@ -58,8 +58,8 @@ they are not HTML mockups. Settings now displays the actual build version.
 play/pause button and a dark translucent background. The approved Tabler update
 replaces 24 UI glyphs, including `repeat` / `repeat-once`, but preserves repeat
 modes, tint, far-right position and playback behavior. Other screens remain opaque.
-Navify's brand mark is unchanged. This is an icon-asset change, not a download or
-offline-playback implementation.
+Navify's brand mark is unchanged. The v0.2.0 offline feature builds on this
+approved icon/layout baseline.
 
 The app bundles native Compose vectors generated from pinned Tabler 3.56.0 SVGs
 (MIT), not an icon font, WebView or runtime download. See
@@ -79,27 +79,60 @@ The connection/login scope carried forward from v0.1.1 is:
 - No automatic dual-endpoint failover or live queue migration between routes.
 
 See [ROADMAP.md](ROADMAP.md) for scope and [ARCHITECTURE.md](ARCHITECTURE.md) for
-ownership and security boundaries. Offline downloads and durable queue restoration
-are not implemented.
+ownership and security boundaries. Offline downloads are included in v0.2.0;
+restoring the previous playback queue after process death is not implemented.
 
-## Native Android screenshots — v0.1.4
+## Offline downloads — v0.2.0
 
-Actual popup/login composables captured on the API-36 visual emulator using local
+- Download individual songs from their row/Now Playing, or a loaded playlist/album
+  with **Download collection**. Only download music you may use.
+- **Downloads** shows progress, paused/failed/completed tracks and pause/retry/remove
+  actions. Removing a local copy never modifies the server library.
+- Completed audio plays through the existing native media service; its cache-only
+  data source has **no network fallback**. Partial downloads are not playable.
+- Downloads can be opened from login without a server connection. When completed
+  audio exists at startup, saved login is not automatically pinged. Use **Connect
+  to server → Retry saved connection** for the online library.
+- Collections preserve downloaded playlist/album order, including repeated tracks.
+  A partial collection plays only completed tracks in saved order, clearly labelled.
+- **Wi-Fi / unmetered only** defaults on. Tailscale is needed to download from a
+  private remote endpoint, but not to play completed local audio.
+- Audio/artwork have a **2/5/10/20 GB** cap (default 5 GB) plus a low-disk reserve.
+  Raising the limit requires retrying failed tracks. Lowering it does not silently
+  delete music already stored.
+- Audio/artwork are app-private, not exported to a public music folder. Uninstall
+  or clearing app data removes them. Sign out stops unfinished downloads and clears
+  credentials but **keeps local audio**; remove tracks in Downloads when needed.
+- Session-only credentials stay in memory. After process death, sign in again and
+  retry unfinished downloads. Optional saved credentials remain Keystore-encrypted.
+- Media3's SQLite DownloadIndex stores sanitized song metadata and opaque
+  account-scoped IDs, not passwords or signed URLs. A small SQLite catalog stores
+  collection order; artwork is copied locally when available.
+
+The HTML design in `design/offline-downloads.html` is a mockup, not an Android
+capture. Mock-server download/resume/reopen/remove and airplane-mode playback
+tests pass; actual Android captures are reviewed below. Phone acceptance is separate.
+
+## Native Android screenshots — v0.2.0
+
+Actual Downloads/popup/login composables captured on the API-36 visual emulator using local
 sample data. No real account or personal endpoints appear in these images.
 
-<img src="docs/images/0.1.4/now-playing.png" alt="Navify 0.1.4 native Now Playing popup with Tabler icons" width="320">
-<img src="docs/images/0.1.4/login.png" alt="Navify 0.1.4 native login screen with example addresses" width="320">
+<img src="docs/images/0.2.0/downloads.png" alt="Navify 0.2.0 native Downloads screen with sample state" width="320">
+<img src="docs/images/0.2.0/now-playing.png" alt="Navify 0.2.0 native Now Playing with download action" width="320">
+<img src="docs/images/0.2.0/login.png" alt="Navify 0.2.0 native login with no-login Downloads entry" width="320">
 
 The popup preview is cropped from its native Android dialog window and placed on
 a dark matte for viewing; the unmodified RGBA window capture is retained too.
 It is not a full-phone frame or proof of the background blur. The login image is
-a full-display Android capture. See
+a full-display Android capture. Downloads is a native Compose-root capture with
+illustrative local progress, not a full-display frame or a live server download. See
 [capture details and limits](docs/SCREENSHOTS.md).
 
 ## Download and install
 
-Get **v0.1.4** from
-[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.1.4).
+Get **v0.2.0** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.2.0).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -110,10 +143,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.1.4 from a terminal:
+Download v0.2.0 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.1.4/Navify-0.1.4-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.2.0/Navify-0.2.0-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -160,13 +193,30 @@ Persistent account storage uses Keystore encryption; application backups are dis
 
 ## Verification and delivery
 
+**v0.2.0:** **32 JVM tests, 21 API-36 native tests and 6 focused appearance tests
+passed**. Download/reopen-without-login, removal, resumable byte ranges, saved
+playlist order, incomplete-file rejection and the real foreground download-service
+enqueue path are covered. With the mock server stopped, airplane mode enabled,
+activity stopped and display off, downloaded playback advanced twice through the
+actual media service. Startup ViewModel recreation also skips the server ping
+when complete local audio exists. Full process-death playback queue restoration
+is not implemented.
+
+The native Downloads, popup and generic-login captures were reviewed. Test/capture
+evidence matches APK SHA-256
+`226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125`.
+Initial debugging-transport and screenshot-race failures were not treated as passes;
+the runner uses a verified loopback connection and Downloads uses root PixelCopy.
+Real-phone, low-disk/metered transitions, long-running data-sync quota and older
+Android restart scheduling still need device acceptance.
+
 **v0.1.4:** 28 JVM tests, all 15 API-36 native emulator tests and all 5 focused
 appearance tests passed, including
 display-off queue advancement, repeat modes/rightmost position and native seeking.
 The actual popup and example-address login captures were reviewed. Capture and
 test evidence match APK SHA-256
 `9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63`.
-Run `python tools/tabler_icons.py --check` to verify the 24 vendored SVG hashes,
+Run `python tools/tabler_icons.py --check` to verify the 27 vendored SVG hashes,
 generated Compose vectors and bundled MIT license offline. New JVM coverage checks
 all vectors, filled/outline styles, repeat variants and RTL mirroring policy.
 
@@ -179,7 +229,7 @@ fix, then passed.
 The seek-bar test verifies a 3dp track, a 14dp round thumb and native SetProgress
 seeking. Historical 0.1.3 captures belong to APK SHA-256
 `ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`.
-Current `test-evidence/appearance-result.json` identifies the new 0.1.4 capture;
+The v0.1.4 tag retains its capture metadata; current evidence will identify v0.2.0.
 evidence must not be silently reused for a rebuilt APK with a different hash.
 
 Only one emulator's rendering has been reviewed. Runtime RTL gestures, real-art
@@ -263,7 +313,7 @@ Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Navify's UI icons come from **[Tabler Icons](https://tabler.io/icons)** by the
 [Tabler Icons contributors](https://github.com/tabler/tabler-icons), version
-**3.56.0**, licensed under **MIT**. We use 24 selected outline/filled SVGs,
+**3.56.0**, licensed under **MIT**. We use 27 selected outline/filled SVGs,
 converted into bundled native Compose vectors; no runtime download is required.
 The original Navify equalizer brand glyph remains from Material Icons.
 

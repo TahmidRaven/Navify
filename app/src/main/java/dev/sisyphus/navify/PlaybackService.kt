@@ -25,8 +25,26 @@ class PlaybackService : MediaSessionService() {
             .setUserAgent("Navify/0.1")
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(45_000)
+        val online = DefaultDataSource.Factory(this, http)
+        val offline = OfflineLibrary.get(this).offlineDataSource()
+        val source = androidx.media3.datasource.DataSource.Factory {
+            object : androidx.media3.datasource.DataSource {
+                private var delegate: androidx.media3.datasource.DataSource? = null
+                private val listeners = mutableListOf<androidx.media3.datasource.TransferListener>()
+                override fun addTransferListener(listener: androidx.media3.datasource.TransferListener) { listeners.add(listener); delegate?.addTransferListener(listener) }
+                override fun open(spec: androidx.media3.datasource.DataSpec): Long {
+                    delegate = (if (spec.uri.scheme == "navify-offline") offline else online).createDataSource()
+                    listeners.forEach { delegate!!.addTransferListener(it) }
+                    return delegate!!.open(spec)
+                }
+                override fun read(buffer: ByteArray, offset: Int, length: Int): Int = delegate!!.read(buffer, offset, length)
+                override fun getUri(): android.net.Uri? = delegate?.uri
+                override fun getResponseHeaders(): Map<String, List<String>> = delegate?.responseHeaders ?: emptyMap()
+                override fun close() { delegate?.close(); delegate = null }
+            }
+        }
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(source))
             .setAudioAttributes(AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)

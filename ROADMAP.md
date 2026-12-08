@@ -1,7 +1,7 @@
 # Navify iterations
 
-Current build/release: **v0.1.4**, version code **5**. The Tabler asset migration
-has passing JVM/native tests and reviewed APK-bound Android screenshots.
+Current build/release: **v0.2.0**, version code **6**. Offline downloads have
+passing JVM/native tests and reviewed versioned Android screenshots.
 
 ## v0.1.0 — Native streaming foundation
 
@@ -79,9 +79,22 @@ built-in downloading/Downtify integration, or changes to the real server/library
   native popup/login screenshots. Credit Tabler in README/source/release notes.
 - Offline song/playlist downloads remain a separate future iteration.
 
+## v0.2.0 — Explicit offline downloads
+
+- Song and playlist/album downloads; progress, pause/retry/remove, saved order.
+- Media3 data-sync service, non-evicting app-private cache, SQLite metadata/catalog.
+- Completed local playback without server/login; no upstream for offline media.
+- Default unmetered network requirements, storage cap/reserve and local artwork.
+- Account-scoped keys and fresh in-memory auth; no signed URLs in the download DB.
+- Sign out revokes credentials/stops pending jobs but keeps removable local audio.
+- Mock-server resume/reopen/remove, airplane-mode service playback and UI coverage.
+- Passed 32 JVM, 21 API-36 native and 6 focused appearance tests. Real service
+  downloaded mock tracks and advanced its offline queue in airplane mode with the
+  activity stopped/display off. Reviewed Downloads/player/login captures retained.
+
 ## Later iterations — not yet implemented
 
-- Offline downloads and cache management.
+- Automatic cache management, smart downloads and broader offline synchronization.
 - Queue/session restoration after process death or phone restart.
 - Playlist editing and more detailed library filters.
 - Android Auto, widgets and additional personalization.

@@ -1,6 +1,8 @@
 # Tabler icon assets
 
-24 approved SVGs from **Tabler Icons 3.56.0**, licensed under MIT (see `LICENSE`).
+27 SVGs from **Tabler Icons 3.56.0**, licensed under MIT (see `LICENSE`).
+The original 24 approved glyphs are joined by `download`, `trash` and `check`
+for the offline-download feature.
 Source: https://github.com/tabler/tabler-icons/tree/v3.56.0/icons
 Pinned download package: `@tabler/icons@3.56.0` on jsDelivr.
 

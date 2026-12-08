@@ -1,0 +1,114 @@
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+dev.sisyphus.navify.NowPlayingAppearanceTest:
+INSTRUMENTATION_STATUS: test=compactArtworkMatchesApprovedLayout
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=compactArtworkMatchesApprovedLayout
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=backdropTreatmentIsScopedToPopupAndHasOlderAndroidFallback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=backdropTreatmentIsScopedToPopupAndHasOlderAndroidFallback
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=captureActualNativeLoginWithExampleAddresses
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=captureActualNativeLoginWithExampleAddresses
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=captureActualNativePopup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=captureActualNativePopup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=seekBarMatchesThinRoundMockupAndKeepsNativeSeeking
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=seekBarMatchesThinRoundMockupAndKeepsNativeSeeking
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=captureActualNativeDownloadsWithoutAccount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.NowPlayingAppearanceTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Capture must contain rendered UI, not a flat black frame
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.exportCapture(NowPlayingAppearanceTest.kt:165)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.captureActualNativeDownloadsWithoutAccount(NowPlayingAppearanceTest.kt:141)
+
+INSTRUMENTATION_STATUS: stream=
+Error in captureActualNativeDownloadsWithoutAccount(dev.sisyphus.navify.NowPlayingAppearanceTest):
+java.lang.AssertionError: Capture must contain rendered UI, not a flat black frame
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.exportCapture(NowPlayingAppearanceTest.kt:165)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.captureActualNativeDownloadsWithoutAccount(NowPlayingAppearanceTest.kt:141)
+
+INSTRUMENTATION_STATUS: test=captureActualNativeDownloadsWithoutAccount
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 18.89
+There was 1 failure:
+1) captureActualNativeDownloadsWithoutAccount(dev.sisyphus.navify.NowPlayingAppearanceTest)
+java.lang.AssertionError: Capture must contain rendered UI, not a flat black frame
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.exportCapture(NowPlayingAppearanceTest.kt:165)
+	at dev.sisyphus.navify.NowPlayingAppearanceTest.captureActualNativeDownloadsWithoutAccount(NowPlayingAppearanceTest.kt:141)
+
+FAILURES!!!
+Tests run: 6,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

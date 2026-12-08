@@ -40,25 +40,28 @@ if any(int(test.attrib['failures']) or int(test.attrib['errors']) for test in te
 apk_sha = checksum(apk)
 native_path = project / 'test-evidence/native-test-result.json'
 native = json.loads(native_path.read_text()) if native_path.exists() else None
-if (not native or native.get('passed') is not True or native.get('tests') != 15
-        or native.get('app_apk_sha256') != apk_sha):
+test_apk = project / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+if (not native or native.get('passed') is not True or native.get('tests') != 21
+        or native.get('app_apk_sha256') != apk_sha or not test_apk.is_file()
+        or native.get('test_apk_sha256') != checksum(test_apk)):
     raise RuntimeError('Native tests failed, are incomplete, or belong to a different APK; rerun tools/device_test.py')
 appearance_path = project / 'test-evidence/appearance-result.json'
 appearance = json.loads(appearance_path.read_text()) if appearance_path.exists() else None
 if appearance is not None:
-    if (appearance.get('passed') is not True or appearance.get('tests') != 5
+    if (appearance.get('passed') is not True or appearance.get('tests') != 6
             or appearance.get('app_apk_sha256') != apk_sha
             or appearance.get('version') != version or appearance.get('visual_reviewed') is not True):
         raise RuntimeError('Native visuals are failed, incomplete, stale or unreviewed; recapture and review before packaging')
     published = appearance.get('published_images', {})
-    for name in ['now-playing-window.png', 'now-playing.png', 'login.png']:
+    for name in ['now-playing-window.png', 'now-playing.png', 'login.png', 'downloads.png']:
         image = project / 'docs/images' / version / name
         recorded = published.get(name, {})
         if (recorded.get('path') != image.relative_to(project).as_posix()
                 or not image.is_file() or recorded.get('sha256') != checksum(image)):
             raise RuntimeError('Published native image is missing or changed; rerun tools/export_visuals.py and review')
     if (published['now-playing-window.png']['sha256'] != appearance.get('screenshot_sha256')
-            or published['login.png']['sha256'] != appearance.get('login_screenshot_sha256')):
+            or published['login.png']['sha256'] != appearance.get('login_screenshot_sha256')
+            or published['downloads.png']['sha256'] != appearance.get('downloads_screenshot_sha256')):
         raise RuntimeError('Published native images do not match the captured evidence')
 files = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=project)
 source_names = [name for name in files.decode('utf-8').split(chr(0)) if name]

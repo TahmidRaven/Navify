@@ -70,9 +70,17 @@ internal val NavifyColors = darkColorScheme(primary = Mint, onPrimary = Ink, bac
 
 @UnstableApi
 @Composable
-fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = viewModel()) {
+fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = viewModel(), openDownloadsRequest: Int = 0) {
     val library by model.library.collectAsStateWithLifecycle()
     val playback by model.playback.collectAsStateWithLifecycle()
+    val offline by model.offline.collectAsStateWithLifecycle()
+    var standaloneDownloads by rememberSaveable { mutableStateOf(false) }
+    val requestNotifications by rememberUpdatedState(onPlaybackRequested)
+    LaunchedEffect(model) { model.downloadEvents.collect { requestNotifications() } }
+    LaunchedEffect(openDownloadsRequest) { if (openDownloadsRequest > 0) standaloneDownloads = true }
+    LaunchedEffect(offline.loading) {
+        if (!offline.loading && offline.entries.any { it.ready } && library.account == null) standaloneDownloads = true
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, model) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -81,7 +89,9 @@ fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = view
     }
     MaterialTheme(colorScheme = NavifyColors) {
         androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = Ink) {
-            if (library.account == null) LoginScreen(library, model::connect, model::retrySavedLogin, model::logout)
+            if (standaloneDownloads) OfflineLibraryScreen(library, playback, offline, model, onPlaybackRequested) { standaloneDownloads = false }
+            else if (library.account == null) LoginScreen(library, model::connect, model::retrySavedLogin, model::logout,
+                onDownloads = { standaloneDownloads = true }, downloadedCount = offline.entries.count { it.ready })
             else LibraryApp(library, playback, model, onPlaybackRequested)
         }
     }
@@ -89,7 +99,8 @@ fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = view
 
 @Composable
 internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Unit, retrySaved: (String?) -> Unit,
-    changeAccount: () -> Unit, homePreset: String = BuildConfig.HOME_SERVER, tailscalePreset: String = BuildConfig.TAILSCALE_SERVER) {
+    changeAccount: () -> Unit, homePreset: String = BuildConfig.HOME_SERVER, tailscalePreset: String = BuildConfig.TAILSCALE_SERVER,
+    onDownloads: (() -> Unit)? = null, downloadedCount: Int = 0) {
     var server by rememberSaveable { mutableStateOf(tailscalePreset.ifBlank { homePreset }) }
     var username by rememberSaveable { mutableStateOf("") }
     // Deliberately not rememberSaveable: passwords must not enter Android saved-state bundles.
@@ -111,6 +122,9 @@ internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Uni
         Text("Your server.\nYour soundtrack.", fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold)
         Text("“Look within. Within is the fountain of good.”", color = Muted, lineHeight = 23.sp)
         Text("— Marcus Aurelius · Meditations 7.59", color = Muted, fontSize = 12.sp)
+        if (onDownloads != null) OutlinedButton(onClick = onDownloads, modifier = Modifier.fillMaxWidth()) {
+            Icon(NavifyIcons.Download, null); Spacer(Modifier.width(8.dp)); Text("Downloads · $downloadedCount ready offline")
+        }
         if (state.savedLoginAvailable) {
             Text("Your encrypted login is saved", fontWeight = FontWeight.Bold)
             Text(state.savedLoginLabel, color = Muted, fontSize = 13.sp)
@@ -185,6 +199,7 @@ private fun TrustedHttpConsent(checked: Boolean, change: (Boolean) -> Unit) {
 @UnstableApi
 @Composable
 private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: MusicViewModel, playbackRequested: () -> Unit) {
+    val offline by model.offline.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf("home") }
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
@@ -199,10 +214,10 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
     Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null),
         containerColor = Ink, snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
         Column {
-            if (playback.song != null) MiniPlayer(playback, model.cover(playback.song?.coverArt), { showPlayer = true }, model::togglePlay, model::next)
+            if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
             NavigationBar(containerColor = Ink, tonalElevation = 0.dp) {
                 listOf(Triple("home", "Home", NavifyIcons.Home), Triple("search", "Search", NavifyIcons.Search),
-                    Triple("library", "Library", NavifyIcons.Library)).forEach { (id, label, icon) ->
+                    Triple("library", "Library", NavifyIcons.Library), Triple("downloads", "Downloads", NavifyIcons.Download)).forEach { (id, label, icon) ->
                     NavigationBarItem(selected = tab == id, onClick = { tab = id; model.closeDetails() },
                         icon = { Icon(icon, label) }, label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(indicatorColor = Color(0xFF19382F), selectedIconColor = Mint, selectedTextColor = Mint))
@@ -211,7 +226,10 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
         }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (details) DetailPage(state, playback, model, play)
+            if (tab == "downloads") DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
+                model.offlineStore::pause, model.offlineStore::retry, model::removeDownload,
+                model.offlineStore::removeCollection, { wifi, limit -> model.offlineStore.configure(wifi, limit) })
+            else if (details) DetailPage(state, playback, model, play)
             else {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -234,6 +252,28 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
         onQueue = { showPlayer = false; showQueue = true })
     if (showQueue) QueueSheet(playback, model, onDismiss = { showQueue = false })
     if (showSettings) SettingsSheet(state, model, onDismiss = { showSettings = false })
+}
+
+@UnstableApi
+@Composable
+private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState, offline: OfflineState,
+    model: MusicViewModel, playbackRequested: () -> Unit, exit: () -> Unit) {
+    var showPlayer by rememberSaveable { mutableStateOf(false) }
+    var showQueue by rememberSaveable { mutableStateOf(false) }
+    BackHandler(!showPlayer && !showQueue, exit)
+    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null), containerColor = Ink, bottomBar = {
+        if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
+    }) { padding ->
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(padding)) {
+            TextButton(onClick = exit) { Icon(NavifyIcons.Back, null); Spacer(Modifier.width(8.dp)); Text(if (library.account == null) "Connect to server" else "Back to library") }
+            playback.error?.let { Text(it, color = Mint, modifier = Modifier.padding(horizontal = 22.dp)) }
+            DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
+                model.offlineStore::pause, model.offlineStore::retry, model::removeDownload,
+                model.offlineStore::removeCollection, { wifi, limit -> model.offlineStore.configure(wifi, limit) })
+        }
+    }
+    if (showPlayer && playback.song != null) PlayerSheet(playback, library, model, { showPlayer = false }) { showPlayer = false; showQueue = true }
+    if (showQueue) QueueSheet(playback, model) { showQueue = false }
 }
 
 @UnstableApi
@@ -351,12 +391,18 @@ private fun DetailPage(state: LibraryState, playback: PlaybackState, model: Musi
                         Icon(NavifyIcons.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
                     }
                 }
+                TextButton(onClick = { model.downloadSongs(state.detailSongs,
+                    state.selectedPlaylist?.id ?: state.selectedAlbum?.id?.let { "album:$it" }, title) },
+                    enabled = state.detailSongs.isNotEmpty() && !state.detailLoading) {
+                    Icon(NavifyIcons.Download, null); Spacer(Modifier.width(8.dp)); Text("Download collection")
+                }
             }
         }
         if (state.detailLoading) item { LoadingMessage() }
         else if (state.detailSongs.isEmpty()) item { EmptyMessage("Nothing to play yet", "This collection is empty or could not be loaded.") }
         itemsIndexed(state.detailSongs, key = { index, song -> "$index-${song.id}" }) { index, song ->
-            SongRow(song, model.cover(song.coverArt), song.id == playback.song?.id, index + 1) { play(state.detailSongs, index, false) }
+            SongRow(song, model.songCover(song), song.id == playback.song?.id, index + 1,
+                download = { model.downloadSongs(listOf(song)) }) { play(state.detailSongs, index, false) }
         }
     }
 }
@@ -366,13 +412,13 @@ private fun DetailPage(state: LibraryState, playback: PlaybackState, model: Musi
 private fun SongList(songs: List<Song>, playback: PlaybackState, model: MusicViewModel, onClick: (Int) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(bottom = 18.dp)) {
         itemsIndexed(songs, key = { index, song -> "$index-${song.id}" }) { index, song ->
-            SongRow(song, model.cover(song.coverArt), song.id == playback.song?.id) { onClick(index) }
+            SongRow(song, model.songCover(song), song.id == playback.song?.id, download = { model.downloadSongs(listOf(song)) }) { onClick(index) }
         }
     }
 }
 
 @Composable
-private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = null, click: () -> Unit) {
+private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = null, download: (() -> Unit)? = null, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = click).padding(horizontal = 22.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         if (number != null) Text(number.toString(), Modifier.width(28.dp), color = if (active) Mint else Muted, fontSize = 12.sp)
         Cover(cover, song.title, Modifier.size(48.dp), radius = 9)
@@ -382,6 +428,7 @@ private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = 
         }
         if (active) Icon(NavifyIcons.Wave, "Current track", Modifier.size(18.dp), tint = Mint)
         else Text(formatDuration(song.duration.toLong()), color = Muted, fontSize = 11.sp)
+        if (download != null) IconButton(onClick = download) { Icon(NavifyIcons.Download, "Download ${song.title}", Modifier.size(20.dp)) }
     }
 }
 
@@ -410,8 +457,9 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
 private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit, onQueue: () -> Unit) {
     val song = playback.song ?: return
     NowPlayingDialog(onDismiss) {
-        NowPlayingContent(playback, model.cover(song.coverArt), library.favorites.any { it.id == song.id },
-            { model.toggleStar(song) }, model::seekTo, onQueue) {
+        NowPlayingContent(playback, model.songCover(song), library.favorites.any { it.id == song.id },
+            { model.toggleStar(song) }, model::seekTo, onQueue,
+            onDownload = if (library.account != null && song.offlineKey == null) ({ model.downloadSongs(listOf(song)) }) else null) {
             PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
         }
     }
@@ -420,7 +468,7 @@ private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: M
 /** The actual popup body, also used by the isolated native appearance fixture. */
 @Composable
 internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favorite: Boolean,
-    toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, controls: @Composable () -> Unit) {
+    toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, onDownload: (() -> Unit)? = null, controls: @Composable () -> Unit) {
     val song = playback.song ?: return
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("NAVIFY · NOW PLAYING", color = Muted, letterSpacing = 2.sp, fontSize = 11.sp, fontWeight = FontWeight.Medium)
@@ -455,6 +503,9 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
         TextButton(onClick = onQueue, modifier = Modifier.semantics { contentDescription = "Your queue · ${playback.queue.size} tracks" }) {
             Icon(NavifyIcons.Queue, null, Modifier.size(19.dp))
             Spacer(Modifier.width(8.dp)); Text("Your queue", fontSize = 13.sp, fontWeight = FontWeight.Normal)
+        }
+        if (onDownload != null) TextButton(onClick = onDownload) {
+            Icon(NavifyIcons.Download, null, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)); Text("Download song", fontSize = 13.sp)
         }
     }
 }
@@ -527,7 +578,7 @@ private fun QueueSheet(playback: PlaybackState, model: MusicViewModel, onDismiss
         if (playback.queue.isEmpty()) EmptyMessage("Your queue is empty", "Play a playlist or an album to get started.")
         else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 540.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
             itemsIndexed(playback.queue, key = { index, song -> "$index-${song.id}" }) { index, song ->
-                SongRow(song, model.cover(song.coverArt), index == playback.queueIndex, index + 1) { model.playQueueIndex(index) }
+                    SongRow(song, model.songCover(song), index == playback.queueIndex, index + 1) { model.playQueueIndex(index) }
             }
         }
     }
@@ -552,7 +603,7 @@ private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismis
         }
     }
     if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, title = { Text("Sign out?") },
-        text = { Text("Playback will stop and your encrypted login will be removed from this device.") },
+        text = { Text("Playback and unfinished downloads will stop and your encrypted login will be removed. Downloaded audio stays on this phone; remove it from Downloads if needed.") },
         confirmButton = { TextButton(onClick = { model.logout(); onDismiss() }) { Text("Sign out") } },
         dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text("Cancel") } })
 }

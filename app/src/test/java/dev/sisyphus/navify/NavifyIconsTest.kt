@@ -13,11 +13,12 @@ class NavifyIconsTest {
         NavifyIcons.Settings, NavifyIcons.Back, NavifyIcons.ChevronRight, NavifyIcons.Refresh,
         NavifyIcons.Close, NavifyIcons.Logout, NavifyIcons.Cloud, NavifyIcons.Wifi,
         NavifyIcons.Eye, NavifyIcons.EyeOff, NavifyIcons.Repeat, NavifyIcons.RepeatOne,
+        NavifyIcons.Download, NavifyIcons.Trash, NavifyIcons.Check,
     )
 
     @Test fun allApprovedTablerAssetsBuildAsNativeVectors() {
-        assertEquals(24, icons.size)
-        assertEquals(24, icons.map { it.name }.distinct().size)
+        assertEquals(27, icons.size)
+        assertEquals(27, icons.map { it.name }.distinct().size)
         icons.forEach { icon ->
             assertTrue(icon.name, icon.name.startsWith("Tabler."))
             assertEquals(24.dp, icon.defaultWidth)

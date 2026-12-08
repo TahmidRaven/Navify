@@ -1,38 +1,43 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.0",
   "emulator": "Navify_Visual_API36",
   "serial": "emulator-5582",
-  "tests": 5,
+  "tests": 6,
   "passed": true,
-  "capture": "PixelCopy of actual Android dialog window and full-display login; local sample state, no production account or server",
+  "capture": "PixelCopy of actual Android dialog window and Downloads Compose root; full-display login; local sample state, no production account or server",
   "dimensions": {
     "width": 1080,
     "height": 2400
   },
-  "screenshot_sha256": "bb7ef1739e1787f3d71593749a09e996a25ceae4a52a372d9e89cbe185a82013",
-  "login_screenshot_sha256": "efdf53f0c30cb9eab05af376ad122ac6e093ceb4d6a8fd12a09091f831eb0dba",
-  "app_apk_sha256": "9834a1148bcd43220766b0a5886ad64cb94b8cfe9cfb8897718057ba5d84fd63",
+  "screenshot_sha256": "14a770877ab0d63fc7d62710f646b541b92757454b42945c8d454ab8fcd1ab1e",
+  "login_screenshot_sha256": "05ffd7188ed4b680384aeb2b39bd2f2aa5ca782acfebcbfc11b7e496d6c2022c",
+  "downloads_screenshot_sha256": "fe152f6afd27aaf31524221912d86c386df164f7cd5d1902f3dbddd3bac948f2",
+  "app_apk_sha256": "226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125",
   "physical_phone_tested": false,
   "visual_reviewed": true,
-  "time": "2026-12-08T16:25:36.076284",
-  "review_scope": "Native popup and example-address login images inspected; not physical-phone acceptance.",
+  "time": "2026-12-08T17:44:05.825120",
+  "review_scope": "Native popup, Downloads Compose root and example-address login images inspected; not physical-phone acceptance.",
   "published_images": {
     "now-playing-window.png": {
-      "path": "docs/images/0.1.4/now-playing-window.png",
-      "sha256": "bb7ef1739e1787f3d71593749a09e996a25ceae4a52a372d9e89cbe185a82013"
+      "path": "docs/images/0.2.0/now-playing-window.png",
+      "sha256": "14a770877ab0d63fc7d62710f646b541b92757454b42945c8d454ab8fcd1ab1e"
     },
     "now-playing.png": {
-      "path": "docs/images/0.1.4/now-playing.png",
-      "sha256": "aa1cdc8a15583b653b1bde1cd3bc52d99133b7d0d51b560288c3d950015e8fb1"
+      "path": "docs/images/0.2.0/now-playing.png",
+      "sha256": "ebdee012d90723035f5a769dc52b002eee5e924705475345378eb5030de51b5f"
     },
     "login.png": {
-      "path": "docs/images/0.1.4/login.png",
-      "sha256": "efdf53f0c30cb9eab05af376ad122ac6e093ceb4d6a8fd12a09091f831eb0dba"
+      "path": "docs/images/0.2.0/login.png",
+      "sha256": "05ffd7188ed4b680384aeb2b39bd2f2aa5ca782acfebcbfc11b7e496d6c2022c"
+    },
+    "downloads.png": {
+      "path": "docs/images/0.2.0/downloads.png",
+      "sha256": "fe152f6afd27aaf31524221912d86c386df164f7cd5d1902f3dbddd3bac948f2"
     }
   },
   "popup_crop_bounds": [
     15,
-    479,
+    353,
     1065,
     2400
   ],

@@ -27,12 +27,16 @@ if sha(project / 'app/build/outputs/apk/debug/app-debug.apk') != report['app_apk
     raise RuntimeError('Capture belongs to a different APK; rerun the native appearance check')
 source = project / 'design/preview/now-playing-native.png'
 login = project / 'design/preview/login-native.png'
+downloads = project / 'design/preview/downloads-native.png'
 if sha(source) != report['screenshot_sha256'] or sha(login) != report['login_screenshot_sha256']:
     raise RuntimeError('Native screenshot checksum mismatch')
+if sha(downloads) != report['downloads_screenshot_sha256']:
+    raise RuntimeError('Native downloads screenshot checksum mismatch')
 out = project / 'docs/images' / version
 out.mkdir(parents=True, exist_ok=True)
 shutil.copy2(source, out / 'now-playing-window.png')
 shutil.copy2(login, out / 'login.png')
+shutil.copy2(downloads, out / 'downloads.png')
 with Image.open(source) as image:
     bounds = image.convert('RGB').getbbox()
     if bounds is None:
@@ -42,12 +46,12 @@ with Image.open(source) as image:
     matte.paste(crop, mask=crop.getchannel('A'))
     matte.save(out / 'now-playing.png', optimize=True)
 report['visual_reviewed'] = args.reviewed
-report['review_scope'] = ('Native popup and example-address login images inspected; not physical-phone acceptance.'
+report['review_scope'] = ('Native popup, Downloads Compose root and example-address login images inspected; not physical-phone acceptance.'
                           if args.reviewed else 'Native captures exported; visual review still required.')
 report['published_images'] = {name: {'path': (out / name).relative_to(project).as_posix(), 'sha256': sha(out / name)}
-                              for name in ['now-playing-window.png', 'now-playing.png', 'login.png']}
+                              for name in ['now-playing-window.png', 'now-playing.png', 'login.png', 'downloads.png']}
 report['popup_crop_bounds'] = list(bounds)
-report['capture'] = 'PixelCopy of actual Android dialog window and full-display login; local sample state, no production account or server'
+report['capture'] = 'PixelCopy of actual Android dialog window and Downloads Compose root; full-display login; local sample state, no production account or server'
 report['preview_derivative'] = 'now-playing.png crops empty window margins and mattes native alpha onto Navify dark Ink; raw window PNG retained separately.'
 report_path.write_text(json.dumps(report, indent=2), encoding='utf-8')
 print('VERSIONED_NATIVE_VISUALS_EXPORTED', version, 'reviewed=' + str(args.reviewed))

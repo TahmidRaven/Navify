@@ -25,6 +25,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,6 +37,10 @@ import kotlinx.coroutines.sync.withLock
 @UnstableApi
 class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val vault = AccountVault(application)
+    internal val offlineStore = OfflineLibrary.get(application)
+    internal val offline = offlineStore.state
+    private val _downloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    internal val downloadEvents = _downloadEvents.asSharedFlow()
     private var api: NavidromeApi? = null
     private var sessionGeneration = 0
     private val vaultLock = Mutex()
@@ -85,7 +92,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 else {
                     _library.update { it.copy(savedLoginAvailable = true, savedLoginLabel = "${saved.username} · ${saved.server}",
                         savedLoginServer = saved.server) }
-                    connect(saved, LoginPersistence.RESTORE)
+                    val local = offline.first { !it.loading }
+                    if (sessionGeneration != 0) return@launch
+                    if (local.entries.any { it.ready }) _library.update { it.copy(connecting = false) }
+                    else connect(saved, LoginPersistence.RESTORE)
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
@@ -121,6 +131,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (generation != sessionGeneration) return@launch
                 savedAccount = retained
                 api = client
+                offlineStore.signedIn(normalized)
                 _library.value = LibraryState(account = normalized, loading = true,
                     savedLoginAvailable = retained != null, savedLoginServer = retained?.server.orEmpty(),
                     savedLoginLabel = retained?.let { "${it.username} · ${it.server}" }.orEmpty())
@@ -199,11 +210,26 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun cover(id: String?): String? = api?.cover(id)
+    fun songCover(song: Song?): String? = song?.let { if (it.offlineKey != null) offlineStore.localArtwork(it.offlineKey) else cover(it.coverArt) }
     fun clearError() { _library.update { it.copy(error = null) } }
+
+    fun downloadSongs(songs: List<Song>, playlistId: String? = null, title: String? = null) {
+        val account = _library.value.account ?: return
+        if (songs.any { it.offlineKey != null && it.offlineKey != offlineKey(offlineOwner(account), it.id) }) {
+            _library.update { it.copy(error = "Sign in to the original account to download these tracks.") }
+            return
+        }
+        viewModelScope.launch {
+            try { _downloadEvents.emit(Unit); offlineStore.download(account, songs, playlistId, title) }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { _library.update { it.copy(error = "Could not queue downloads. Check storage and notification permissions, then try again.") } }
+        }
+    }
 
     fun play(songs: List<Song>, start: Int = 0, shuffle: Boolean = false) {
         if (songs.isEmpty()) return
-        val client = api ?: return
+        val client = api
+        val owner = _library.value.account?.let(::offlineOwner)
         val request = ++playbackRequest
         mixJob?.cancel()
         mixJob = null
@@ -213,7 +239,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (api !== client || request != playbackRequest) return@launch
                 playbackError = null
                 player.shuffleModeEnabled = shuffle
-                val items = songs.map { it.mediaItem(client) }
+                val items = songs.map { song ->
+                    val key = offlineStore.playableKey(song, owner)
+                    when {
+                        key != null -> offlineStore.mediaItem(song, key)
+                        song.offlineKey != null || client == null -> throw IllegalArgumentException("This track is not fully downloaded. Connect to the server and retry its download.")
+                        else -> song.mediaItem(client)
+                    }
+                }
+                if (api !== client || request != playbackRequest) return@launch
                 // Reset-position chooses the first shuffled window. Explicit index 0
                 // could start halfway through the shuffled order and skip tracks.
                 if (shuffle) player.setMediaItems(items)
@@ -253,6 +287,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+    fun stopPlayback() { controller?.run { stop(); clearMediaItems() }; playbackRequest++; updatePlayback() }
+    fun removeDownload(key: String) {
+        if (_playback.value.queue.any { it.offlineKey == key }) stopPlayback()
+        offlineStore.remove(key)
+    }
     fun next() { controller?.let { if (it.hasNextMediaItem()) it.seekToNextMediaItem() } }
     fun previous() { controller?.seekToPrevious() }
     fun seekTo(position: Long) { controller?.seekTo(position.coerceAtLeast(0)); updatePlayback() }
@@ -268,6 +307,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleStar(song: Song) {
         val client = api ?: return
+        if (song.offlineKey != null && _library.value.account?.let { offlineKey(offlineOwner(it), song.id) } != song.offlineKey) {
+            _library.update { it.copy(error = "Sign in to this download's original account to change its server favorite.") }
+            return
+        }
         val newValue = _library.value.favorites.none { it.id == song.id }
         viewModelScope.launch {
             try {
@@ -296,6 +339,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         sessionGeneration++
         playbackRequest++
         api = null
+        offlineStore.signedOut()
         connectJob?.cancel(); mixJob?.cancel(); searchJob?.cancel(); detailJob?.cancel()
         controller?.run { stop(); clearMediaItems() }
         playbackError = null
@@ -331,7 +375,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun MediaItem.song(): Song = Song(mediaId, mediaMetadata.title?.toString().orEmpty(),
         mediaMetadata.artist?.toString().orEmpty(), mediaMetadata.albumTitle?.toString().orEmpty(),
-        mediaMetadata.extras?.getString("cover_id"), mediaMetadata.extras?.getInt("duration_seconds") ?: 0)
+        mediaMetadata.extras?.getString("cover_id"), mediaMetadata.extras?.getInt("duration_seconds") ?: 0,
+        offlineKey = mediaMetadata.extras?.getString("offline_key"))
 
     private fun userMessage(error: Exception): String = when (error) {
         is NavidromeException, is IllegalArgumentException -> error.message ?: "Could not complete the request."

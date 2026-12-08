@@ -23,18 +23,25 @@ adb = str(Path(config['sdk']) / 'platform-tools/adb.exe')
 name = subprocess.check_output([adb, '-s', serial, 'emu', 'avd', 'name'], text=True, timeout=15)
 if name.splitlines()[0] != 'Navify_Test_API36':
     raise RuntimeError('The selected emulator is not the Navify test AVD')
+# Airplane mode can remove the automatically discovered emulator transport.
+# Bind explicitly to this owned emulator's loopback ADB port, not a personal device.
+transport = '127.0.0.1:' + str(int(serial.split('-')[1]) + 1)
+subprocess.run([adb, 'connect', transport], check=True, capture_output=True, text=True, timeout=15)
+actual = subprocess.check_output([adb, '-s', transport, 'shell', 'getprop', 'ro.boot.qemu.avd_name'], text=True, timeout=15)
+if actual.strip() != 'Navify_Test_API36':
+    raise RuntimeError('Loopback transport is not the owned Navify test AVD')
 subprocess.run([sys.executable, str(project / 'tools/gradle.py'), 'testDebugUnitTest',
                 'assembleDebug', 'assembleDebugAndroidTest'], cwd=project, check=True)
 packages = [project / 'app/build/outputs/apk/debug/app-debug.apk',
             project / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']
 for apk in packages:
-    result = subprocess.run([adb, '-s', serial, 'install', '-r', str(apk)],
+    result = subprocess.run([adb, '-s', transport, 'install', '-r', str(apk)],
                             text=True, capture_output=True, timeout=90)
     print('TEST_EMULATOR_INSTALL', apk.name, result.returncode, result.stdout, result.stderr, flush=True)
     if result.returncode or 'Success' not in result.stdout:
         raise RuntimeError('Could not install the test APK on the isolated emulator')
 try:
-    result = subprocess.run([adb, '-s', serial, 'shell', 'am', 'instrument', '-w', '-r',
+    result = subprocess.run([adb, '-s', transport, 'shell', 'am', 'instrument', '-w', '-r',
         'dev.sisyphus.navify.test/androidx.test.runner.AndroidJUnitRunner'],
         text=True, capture_output=True, timeout=300)
 except subprocess.TimeoutExpired as error:
@@ -45,11 +52,11 @@ log = evidence / ('native-tests-' + stamp + '.txt')
 log.write_text(result.stdout + result.stderr, encoding='utf-8')
 print('NATIVE_INSTRUMENTATION', result.returncode, result.stdout, result.stderr, flush=True)
 summary = re.search(r'OK \((\d+) tests?\)', result.stdout)
-expected_tests = 15
+expected_tests = 21
 passed = result.returncode == 0 and summary is not None and int(summary.group(1)) == expected_tests and 'FAILURES!!!' not in result.stdout
-report = {'device': 'Navify_Test_API36', 'serial': serial, 'passed': passed,
+report = {'device': 'Navify_Test_API36', 'serial': serial, 'transport': transport, 'passed': passed,
           'tests': expected_tests,
-          'scope': 'Display-off playback; login/Keystore; transport/repeat; compact native artwork, thin seek-bar geometry/native seeking, scoped backdrop and native popup fixture',
+          'scope': 'Display-off streaming and downloaded playback; mock-server download/reopen/resume/remove; credential-free offline index; downloads UI; login/Keystore; native transport, seeking and appearance fixtures',
           'physical_phone_tested': False, 'app_apk_sha256': hashlib.sha256(packages[0].read_bytes()).hexdigest(),
           'test_apk_sha256': hashlib.sha256(packages[1].read_bytes()).hexdigest(),
           'log': str(log), 'time': datetime.datetime.now().isoformat()}
@@ -57,7 +64,7 @@ report_path.write_text(json.dumps(report, indent=2))
 print('NATIVE_TEST_RESULT', json.dumps(report), flush=True)
 if not passed:
     try:
-        crash = subprocess.run([adb, '-s', serial, 'logcat', '-d', '-t', '150', 'AndroidRuntime:E', '*:S'],
+        crash = subprocess.run([adb, '-s', transport, 'logcat', '-d', '-t', '150', 'AndroidRuntime:E', '*:S'],
                                 text=True, capture_output=True, timeout=15)
         print('TEST_EMULATOR_CRASH_LOG', crash.stdout[-8000:], flush=True)
     except subprocess.TimeoutExpired:
