@@ -1,8 +1,8 @@
 # Navify iterations
 
-Current build/release: **v0.2.1**, version code **7**. Queue/Download share one
-player action row. Passed 32 JVM, 21 native and 6 focused appearance tests, with
-reviewed versioned Android captures. Offline playback behavior is unchanged.
+Current build/release: **v0.3.0**, version code **8**. Service-owned listening
+reports and offline retry are implemented. Passed 44 JVM, 28 native and 7 focused
+appearance tests with reviewed Android captures. Queue/Download still share one row.
 
 ## v0.1.0 — Native streaming foundation
 
@@ -93,11 +93,33 @@ built-in downloading/Downtify integration, or changes to the real server/library
   downloaded mock tracks and advanced its offline queue in airplane mode with the
   activity stopped/display off. Reviewed Downloads/player/login captures retained.
 
+## v0.2.1 — Compact player actions
+
+- Queue and icon + Download share one row, preserving native offline behavior.
+- Passed 32 JVM, 21 native and 6 appearance tests, with reviewed Android captures.
+
+## v0.3.0 — Navidrome listening reports
+
+- Count actual service playback, including screen-off/offline listens; exclude
+  pauses, buffering, seek jumps and tracks under 30 seconds.
+- Qualify after half a track or four minutes; one event per queue visit/repeat.
+- Persist account-scoped records with original timestamps and retry via
+  WorkManager/direct sync using in-memory or existing encrypted credentials.
+- Expose reporting toggle, pending/reported counts, sync and confirmed clearing
+  in connection Settings and standalone Downloads. Retain records on logout.
+- No external service setup, server changes or full in-app statistics dashboard.
+  Existing server forwarding applies; lost acknowledgements can duplicate retries.
+- Exact endpoint URL/username defines ownership; no automatic LAN/Tailscale mapping.
+- Passed 44 JVM, 28 native and 7 focused appearance tests with reviewed Android
+  captures. Actual-service screen-off reporting retries original timestamps after
+  a mock-server outage. Phone acceptance and reboot scheduling remain unverified.
+
 ## Later iterations — not yet implemented
 
 - Automatic cache management, smart downloads and broader offline synchronization.
 - Queue/session restoration after process death or phone restart.
 - Playlist editing and more detailed library filters.
+- Full in-app listening statistics and richer history visualization.
 - Android Auto, widgets and additional personalization.
 - Signed release/update workflow and additional device testing.
 - Consider network handover and queue migration separately, with explicit

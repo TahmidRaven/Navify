@@ -153,6 +153,24 @@ class NowPlayingAppearanceTest {
         exportCapture("downloads-native")
     }
 
+    @Test fun captureActualNativeListeningSettings() {
+        compose.setContent {
+            MaterialTheme(colorScheme = NavifyColors) {
+                Surface(Modifier.fillMaxSize(), color = NavifyColors.background) {
+                    Column(Modifier.padding(horizontal = 26.dp, vertical = 48.dp)) {
+                        Text("Your connection", color = Color.White)
+                        Spacer(Modifier.height(24.dp))
+                        ListeningReportingSettings(ListeningReportState(pending = 3, submitted = 12), {}, {}, {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("Listening history").assertIsDisplayed()
+        compose.onNodeWithText("3 plays waiting to sync · 12 reported from this phone").assertIsDisplayed()
+        compose.waitForIdle()
+        exportCapture("listening-native")
+    }
+
     private fun exportCapture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val required = InstrumentationRegistry.getArguments().getString("requireScreenshots") == "true"
@@ -163,7 +181,7 @@ class NowPlayingAppearanceTest {
         // the dialog surface and show only the blurred activity underneath it.
         val screenshot = when (name) {
             "now-playing-native" -> compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
-            "downloads-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
+            "downloads-native", "listening-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
             else -> instrumentation.uiAutomation.takeScreenshot()
         }
         if (required) assertNotNull("Visual emulator must provide a rendered capture", screenshot)

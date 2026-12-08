@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.0 — 2026-12-08
+
+- Count qualified plays inside the native playback service: tracks >=30 seconds,
+  after half their duration or four minutes of actual playback. Exclude paused,
+  buffered and disabled time and seek jumps; allow one report per visit/repeat.
+- Persist offline listens with original timestamps in an account-scoped SQLite
+  outbox. Retry through WorkManager and foreground LAN sync; resolve credentials
+  only from memory or the existing encrypted vault, never from persisted job data.
+- Add reporting toggle, pending/reported counters, manual sync and confirmed
+  clear-pending to connection Settings and standalone Downloads settings.
+- Retain pending records on logout/disable; never submit another account's plays.
+  Preserve downloaded-track ownership through reopen. Exact endpoint URLs define
+  separate owners; LAN/Tailscale aliases are not automatically merged.
+- Send Subsonic scrobbles without enabling external services or changing server
+  configuration. Existing server forwarding applies; lost acknowledgements can
+  cause duplicate retries because the protocol lacks client idempotency keys.
+- Preserve the approved compact queue/Download row, Tabler assets, branding,
+  circular white controls, repeat behavior and offline queue engine.
+- Pass 44 JVM, 28 native API-36 and 7 focused appearance tests against the same
+  APK. Verify actual-service display-off reporting through a mock-server outage,
+  original-timestamp retries, outbox reopen, account isolation and offline ownership.
+- Retain reviewed native listening-settings/Downloads/player/login images under
+  `docs/images/0.3.0/`. Phone acceptance and reboot scheduling remain unverified;
+  tests never contact the real music server.
+
 ## 0.2.1 — 2026-12-08
 
 - Place the Tabler queue icon + Your queue and download icon + Download beside

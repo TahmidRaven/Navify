@@ -81,6 +81,13 @@ class OfflineDownloadsTest {
             main { store!!.releaseForTest(); store = OfflineLibrary(context, namespace) { null } }
             await("Reopened local catalog must mark completed audio ready") { store!!.state.value.entries.any { it.track.key == track.key && it.ready } }
             assertArrayEquals(bytes, read(store!!, track.key))
+            kotlinx.coroutines.runBlocking {
+                val owner = store!!.ownerFor(track.key)
+                assertEquals(offlineOwner(account), owner)
+                val item = store!!.mediaItem(track.song, track.key, owner)
+                assertEquals(offlineOwner(account), item.mediaMetadata.extras!!.getString(PlaybackListeningTracker.OWNER_EXTRA))
+                assertNull(store!!.ownerFor("missing-download"))
+            }
             val request = store!!.manager.downloadIndex.getDownload(track.key)!!.request
             assertEquals("navify-download", request.uri.scheme)
             assertFalse(request.uri.toString().contains("http"))

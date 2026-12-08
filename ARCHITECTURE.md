@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.2.1**, Android version code **7**. Settings reads
+Current version: **v0.3.0**, Android version code **8**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -33,6 +33,37 @@ UI startup can open Downloads without authentication and avoids a saved-account
 ping when complete local audio exists. Online reconnection remains explicit in
 that case. Playback queues remain service-owned but are not restored after process
 death; persisted download collections can start a new offline queue.
+
+### Listening reporting (v0.3.0)
+
+`PlaybackListeningTracker` samples the service player with a monotonic clock and
+flushes state changes independently of the UI. Media transitions are handled in
+one final-state event batch so the next item's duration cannot qualify the old
+item. `ListeningCounter` permits one UUID event per visit/repeat: duration >=30s,
+threshold min(duration/2, 240s), with paused/buffered/disabled time excluded.
+Seek positions are never inputs. An ended track replay starts another visit.
+
+`ListeningStore` persists qualified events and acknowledged UUID tombstones in
+private SQLite. Only event ID, opaque owner hash, song ID, original Unix-ms start
+time and acknowledgement state are stored. `ListeningReports` owns credential
+resolution, account isolation and settings. Download playback resolves the original
+owner from the existing DownloadIndex, not the currently selected account.
+Endpoint URL plus username defines ownership; aliases/routes are not auto-merged.
+
+`ListeningSyncWorker` uses network-constrained durable WorkManager work with
+exponential backoff. Login/network callbacks and manual sync also attempt direct
+foreground sync for LAN networks without validated Internet. One mutex serializes
+worker/direct submission. Memory or the existing encrypted vault supplies auth;
+WorkManager input contains no credentials. Sign-out/disable cancels active sync,
+blocks further credential resolution and retains the outbox. An in-flight request
+already received by the server cannot be revoked.
+
+Each submission calls `/rest/scrobble.view` with `submission=true` and the original
+millisecond timestamp. Acknowledgements mark UUIDs locally; failed attempts remain
+pending. The protocol exposes no client idempotency token, so an accepted request
+whose response is lost can duplicate on retry. Exactly-once server delivery is not
+guaranteed. Navify does not enable external scrobblers or alter server configuration;
+existing Navidrome forwarding still applies. No statistics dashboard is added.
 
 Navify is the listening client, not the music acquisition or storage service:
 
@@ -72,7 +103,8 @@ ticker must never stop playback or advancement.
 ## Modules
 
 - `Models.kt`: immutable library and player state; no Android lifecycle logic.
-- `NavidromeApi.kt`: Subsonic-compatible read API plus user-initiated favorites.
+- `NavidromeApi.kt`: Subsonic-compatible reads, user-initiated favorites and
+  qualified listening submissions.
   HTTP/auth/query construction is testable with MockWebServer, not the real server.
   Requests use the protocol's salted MD5 token, never a password query parameter.
 - `AccountVault.kt`: AES-GCM authenticated encryption backed by Android Keystore.
@@ -84,6 +116,10 @@ ticker must never stop playback or advancement.
   translates failures into safe messages, and exposes state flows to Compose.
 - `NavifyUi.kt`: login, library, search, details, now playing, queue and connection
   settings. Password input is intentionally absent from saved-state bundles.
+- `ListeningCounter.kt` / `PlaybackListeningTracker.kt`: actual-playback policy
+  and service-owned sampling; no UI lifecycle dependency.
+- `ListeningStore.kt` / `ListeningReports.kt`: private SQLite outbox, settings,
+  account checks, serialized sync and credential-free WorkManager scheduling.
 
 Kotlin and coroutines implement state and asynchronous work; Jetpack Compose
 renders the interface, Media3 owns playback, OkHttp carries protocol requests and
@@ -140,7 +176,9 @@ screens while the popup is closed or change native playback ownership.
 
 ## Network and privacy
 
-- No Spotify client API, analytics, advertising SDK or crash-upload service.
+- No Spotify client API, third-party analytics, advertising SDK or crash-upload
+  service. Qualified plays are sent only to the user's selected Navidrome endpoint;
+  any existing server-side scrobble forwarding is outside Navify's configuration.
 - The user supplies their server/account. Optional LAN/Tailscale presets are
   extractable from a compiled personal APK, not authentication material or secrets.
 - HTTPS uses standard certificate validation. HTTP requires an explicit trusted
@@ -172,6 +210,13 @@ screens while the popup is closed or change native playback ownership.
   They do not independently prove the Scaffold blur on a physical phone.
 - Historical v0.1.0 results were 20 passing JVM tests and 2 passing emulator tests;
   they must not be reused as evidence for later code or APKs.
+- v0.3.0 passed 44 JVM, 28 native API-36 and 7 focused appearance tests with
+  reviewed native listening-settings/Downloads/player/login images. The actual
+  service qualified a local listen with activity/display off, retained it through
+  a mock-server outage and retried the original timestamp after recovery. Outbox
+  reopen/acknowledgement, account/logout/disable behavior and downloaded-owner
+  metadata are tested separately. Reboot scheduling and real-phone behavior are
+  not established by these tests.
 
 ## Known limits
 

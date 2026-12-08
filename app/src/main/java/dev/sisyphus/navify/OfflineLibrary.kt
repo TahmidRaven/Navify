@@ -176,11 +176,15 @@ internal class OfflineLibrary(
         manager.downloadIndex.getDownload(key)?.takeIf { complete(it) }?.request?.id
     }
     fun localArtwork(key: String?): String? = key?.let { File(art, it).takeIf(File::isFile)?.let { file -> Uri.fromFile(file).toString() } }
-    fun mediaItem(song: Song, key: String): MediaItem = MediaItem.Builder()
+    suspend fun ownerFor(key: String): String? = withContext(Dispatchers.IO) {
+        manager.downloadIndex.getDownload(key)?.let { OfflineTrack.decode(it.request.data).owner }
+    }
+    fun mediaItem(song: Song, key: String, owner: String? = null): MediaItem = MediaItem.Builder()
         .setMediaId(song.id).setUri("navify-offline://audio/$key").setCustomCacheKey(key)
         .setMediaMetadata(MediaMetadata.Builder().setTitle(song.title).setArtist(song.artist).setAlbumTitle(song.album)
             .setArtworkUri(localArtwork(key)?.let(Uri::parse)).setExtras(android.os.Bundle().apply {
                 putInt("duration_seconds", song.duration); putString("offline_key", key); putString("cover_id", song.coverArt)
+                owner?.let { putString(PlaybackListeningTracker.OWNER_EXTRA, it) }
             }).build()).build()
 
     /** Deliberately no upstream: a missing span fails locally, never falls back to the network. */

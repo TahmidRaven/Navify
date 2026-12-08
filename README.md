@@ -37,9 +37,9 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.2.1 (version code 7) — compact player actions.**
-Your queue and icon + Download share one row instead of using two lines.
-Offline downloads and local playback are preserved from v0.2.0. Get the APK below.
+**Current version: v0.3.0 (version code 8) — Navidrome listening reports.**
+Qualified listens update Navidrome counts/history, including queued offline listens.
+Your queue and icon + Download still share one row, with offline playback preserved.
 
 The user's phone screenshot exposed differences missed by v0.1.2's interaction
 tests: oversized square artwork, a thick default Material seek bar and readable
@@ -116,14 +116,44 @@ The HTML design in `design/offline-downloads.html` is a mockup, not an Android
 capture. Mock-server download/resume/reopen/remove and airplane-mode playback
 tests pass; actual Android captures are reviewed below. Phone acceptance is separate.
 
-## Native Android screenshots — v0.2.1
+## Listening reports — v0.3.0
 
-Actual Downloads/popup/login composables captured on the API-36 visual emulator using local
+- Report qualified listens to your existing Navidrome play counts/history via
+  Subsonic `scrobble`. This is **not an in-app statistics dashboard**; available
+  history views depend on your Navidrome version (native listen history: 0.59+).
+- Tracks must be at least **30 seconds** long. A listen qualifies after **half the
+  duration or four minutes** of actual playback, whichever comes first. Pauses,
+  buffering and seek-position jumps do not add time. Each queue visit/repeat can
+  report once. Counting belongs to the playback service, not the activity ticker.
+- Qualified offline listens are stored locally with their original start time and
+  retried after connectivity returns. SQLite stores UUIDs, opaque account hashes,
+  song IDs and timestamps, **not passwords, usernames or server URLs**. Acknowledged
+  IDs remain locally to prevent normal resends; the reported counter is phone-local.
+- Reporting defaults on. Connection Settings and standalone Downloads' settings
+  expose its toggle, pending/reported counts, manual sync and confirmed clear-pending.
+  Disabling reporting or signing out retains pending records. Clearing pending
+  never changes counts already on the server.
+- Sync resolves credentials from memory or the existing Keystore-encrypted saved
+  login. Session-only login requires signing back in after process death. Records
+  belong to the **original endpoint URL and username**; changing between LAN and
+  Tailscale URLs does not automatically migrate them, even for the same server.
+- Navify enables **no external service**. If your Navidrome already forwards
+  scrobbles, its existing forwarding configuration still applies.
+- The endpoint has no client idempotency key: losing an acknowledgement after the
+  server accepted a play can cause a duplicate on retry. Cancellation cannot undo
+  a request already received by the server. Exact-once reporting is not promised.
+
+`design/listening-reporting.html` is the preview mockup, not an Android capture.
+
+## Native Android screenshots — v0.3.0
+
+Actual listening-settings/Downloads/popup/login composables captured on the API-36 visual emulator using local
 sample data. No real account or personal endpoints appear in these images.
 
-<img src="docs/images/0.2.1/downloads.png" alt="Navify 0.2.1 native Downloads screen with sample state" width="320">
-<img src="docs/images/0.2.1/now-playing.png" alt="Navify 0.2.1 native Now Playing with queue and Download beside each other" width="320">
-<img src="docs/images/0.2.1/login.png" alt="Navify 0.2.1 native login with no-login Downloads entry" width="320">
+<img src="docs/images/0.3.0/listening.png" alt="Navify 0.3.0 native listening settings with illustrative pending and reported counts" width="320">
+<img src="docs/images/0.3.0/downloads.png" alt="Navify 0.3.0 native Downloads screen with sample state" width="320">
+<img src="docs/images/0.3.0/now-playing.png" alt="Navify 0.3.0 native Now Playing with queue and Download beside each other" width="320">
+<img src="docs/images/0.3.0/login.png" alt="Navify 0.3.0 native login with no-login Downloads entry" width="320">
 
 The popup preview is cropped from its native Android dialog window and placed on
 a dark matte for viewing; the unmodified RGBA window capture is retained too.
@@ -131,11 +161,13 @@ It is not a full-phone frame or proof of the background blur. The login image is
 a full-display Android capture. Downloads is a native Compose-root capture with
 illustrative local progress, not a full-display frame or a live server download. See
 [capture details and limits](docs/SCREENSHOTS.md).
+Listening settings is also a Compose-root capture; its counters are illustrative
+fixture data, not the creator's listening history.
 
 ## Download and install
 
-Get **v0.2.1** from
-[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.2.1).
+Get **v0.3.0** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.3.0).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -146,10 +178,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.2.1 from a terminal:
+Download v0.3.0 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.2.1/Navify-0.2.1-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.3.0/Navify-0.3.0-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -196,6 +228,18 @@ Persistent account storage uses Keystore encryption; application backups are dis
 
 ## Verification and delivery
 
+**v0.3.0:** **44 JVM, 28 native API-36 and 7 focused appearance tests passed**.
+The actual playback service qualified a local 34-second listen with its activity
+stopped/display off, retained the report through a mock-server outage and retried
+with the original timestamp after recovery. Separate tests reopen the outbox,
+reject wrong-account/logout submission, verify persistent disabling and confirmed
+clearing, and preserve downloaded-track ownership after reopen. All network tests
+use mock servers, never the real Navidrome library.
+Reviewed listening-settings/Downloads/player/login captures and test evidence match
+APK SHA-256 `3e012e0d33828be9b9d6ced19ae0e586b33038c5a9da03e28323908b398db7f2`.
+The existing airplane-mode/downloaded service queue tests also passed. This does
+not prove physical-phone behavior, reboot scheduling or exact-once server delivery.
+
 **v0.2.1:** **32 JVM, 21 native API-36 and 6 focused appearance tests passed**.
 The actual player action row is verified at 320dp for shared vertical alignment,
 non-overlap and both click callbacks. Download remains hidden when unavailable.
@@ -240,8 +284,8 @@ fix, then passed.
 The seek-bar test verifies a 3dp track, a 14dp round thumb and native SetProgress
 seeking. Historical 0.1.3 captures belong to APK SHA-256
 `ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`.
-The v0.1.4 tag retains its capture metadata; current evidence will identify v0.2.0.
-evidence must not be silently reused for a rebuilt APK with a different hash.
+Historical tags retain their capture metadata; current evidence identifies v0.3.0.
+Evidence must not be silently reused for a rebuilt APK with a different hash.
 
 Only one emulator's rendering has been reviewed. Runtime RTL gestures, real-art
 cropping, older-Android appearance and physical-phone blur/performance still need

@@ -39,6 +39,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val vault = AccountVault(application)
     internal val offlineStore = OfflineLibrary.get(application)
     internal val offline = offlineStore.state
+    internal val listeningReports = ListeningReports.get(application)
+    internal val listeningState = listeningReports.state
     private val _downloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     internal val downloadEvents = _downloadEvents.asSharedFlow()
     private var api: NavidromeApi? = null
@@ -73,6 +75,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        listeningReports.requestSync()
         controllerFuture.addListener({
             try {
                 controller = controllerFuture.get().also { it.addListener(listener) }
@@ -132,6 +135,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 savedAccount = retained
                 api = client
                 offlineStore.signedIn(normalized)
+                listeningReports.signedIn(normalized)
                 _library.value = LibraryState(account = normalized, loading = true,
                     savedLoginAvailable = retained != null, savedLoginServer = retained?.server.orEmpty(),
                     savedLoginLabel = retained?.let { "${it.username} · ${it.server}" }.orEmpty())
@@ -242,7 +246,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val items = songs.map { song ->
                     val key = offlineStore.playableKey(song, owner)
                     when {
-                        key != null -> offlineStore.mediaItem(song, key)
+                        key != null -> offlineStore.mediaItem(song, key, offlineStore.ownerFor(key))
                         song.offlineKey != null || client == null -> throw IllegalArgumentException("This track is not fully downloaded. Connect to the server and retry its download.")
                         else -> song.mediaItem(client)
                     }
@@ -340,6 +344,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         playbackRequest++
         api = null
         offlineStore.signedOut()
+        listeningReports.signedOut()
         connectJob?.cancel(); mixJob?.cancel(); searchJob?.cancel(); detailJob?.cancel()
         controller?.run { stop(); clearMediaItems() }
         playbackError = null
@@ -370,7 +375,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         .setMediaId(id).setUri(client.stream(this))
         .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
             .setArtworkUri(client.cover(coverArt)?.let(Uri::parse))
-            .setExtras(Bundle().apply { putInt("duration_seconds", duration); putString("cover_id", coverArt) }).build())
+            .setExtras(Bundle().apply {
+                putInt("duration_seconds", duration); putString("cover_id", coverArt)
+                putString(PlaybackListeningTracker.OWNER_EXTRA, client.ownerKey)
+            }).build())
         .build()
 
     private fun MediaItem.song(): Song = Song(mediaId, mediaMetadata.title?.toString().orEmpty(),

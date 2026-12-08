@@ -260,12 +260,17 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     model: MusicViewModel, playbackRequested: () -> Unit, exit: () -> Unit) {
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     var showQueue by rememberSaveable { mutableStateOf(false) }
-    BackHandler(!showPlayer && !showQueue, exit)
+    var showListening by rememberSaveable { mutableStateOf(false) }
+    val listening by model.listeningState.collectAsStateWithLifecycle()
+    BackHandler(!showPlayer && !showQueue && !showListening, exit)
     Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null), containerColor = Ink, bottomBar = {
         if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
     }) { padding ->
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(padding)) {
-            TextButton(onClick = exit) { Icon(NavifyIcons.Back, null); Spacer(Modifier.width(8.dp)); Text(if (library.account == null) "Connect to server" else "Back to library") }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = exit, modifier = Modifier.weight(1f)) { Icon(NavifyIcons.Back, null); Spacer(Modifier.width(8.dp)); Text(if (library.account == null) "Connect to server" else "Back to library") }
+                IconButton(onClick = { showListening = true }) { Icon(NavifyIcons.Settings, "Listening history settings") }
+            }
             playback.error?.let { Text(it, color = Mint, modifier = Modifier.padding(horizontal = 22.dp)) }
             DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
                 model.offlineStore::pause, model.offlineStore::retry, model::removeDownload,
@@ -274,6 +279,11 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     }
     if (showPlayer && playback.song != null) PlayerSheet(playback, library, model, { showPlayer = false }) { showPlayer = false; showQueue = true }
     if (showQueue) QueueSheet(playback, model) { showQueue = false }
+    if (showListening) ModalBottomSheet(onDismissRequest = { showListening = false }, containerColor = Surface) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(24.dp)) {
+            ListeningReportingSettings(listening, model.listeningReports::setEnabled, model.listeningReports::requestSync, model.listeningReports::clearPending)
+        }
+    }
 }
 
 @UnstableApi
@@ -592,12 +602,15 @@ private fun QueueSheet(playback: PlaybackState, model: MusicViewModel, onDismiss
 @UnstableApi
 @Composable
 private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit) {
+    val listening by model.listeningState.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 26.dp).padding(bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Your connection", fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Text(library.account?.server.orEmpty(), color = Mint)
             Text("Signed in as ${library.account?.username.orEmpty()}", color = Muted)
+            HorizontalDivider(color = Color(0xFF2B383F))
+            ListeningReportingSettings(listening, model.listeningReports::setEnabled, model.listeningReports::requestSync, model.listeningReports::clearPending)
             HorizontalDivider(color = Color(0xFF2B383F))
             Text("A real Android music player", fontWeight = FontWeight.Bold)
             Text("The queue lives in an Android media service, not a browser tab. Start playback once and use your lock-screen or notification controls.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)

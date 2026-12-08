@@ -54,7 +54,22 @@ class NavidromeApi(
     },
 ) {
     private val base = normalizeServer(account.server)
+    internal val ownerKey = offlineOwner(account)
     private val coverCache = ConcurrentHashMap<String, String>()
+    // Scrobbling changes server state. Do not invisibly retry or follow redirects.
+    private val reportClient = client.newBuilder().retryOnConnectionFailure(false)
+        .followRedirects(false).followSslRedirects(false).callTimeout(20, TimeUnit.SECONDS)
+        .addNetworkInterceptor { chain ->
+            val response = chain.proceed(chain.request())
+            // OkHttp can otherwise follow a 503 + Retry-After: 0 even with connection
+            // retries off. State-changing calls must return control to our outbox.
+            if (!response.isSuccessful) {
+                val code = response.code
+                response.close()
+                throw NavidromeException("Server returned HTTP $code. Check the address and connection.")
+            }
+            response
+        }.build()
 
     fun url(method: String, parameters: Map<String, String> = emptyMap()): String {
         require(method.matches(Regex("[A-Za-z0-9]+")))
@@ -77,10 +92,10 @@ class NavidromeApi(
 
     fun stream(song: Song): String = url("stream", mapOf("id" to song.id, "format" to "raw"))
 
-    private suspend fun call(method: String, parameters: Map<String, String> = emptyMap()): JSONObject =
+    private suspend fun call(method: String, parameters: Map<String, String> = emptyMap(), http: OkHttpClient = client): JSONObject =
         suspendCancellableCoroutine { continuation ->
             val request = Request.Builder().url(url(method, parameters)).header("Accept", "application/json").build()
-            val call = client.newCall(request)
+            val call = http.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
@@ -118,6 +133,11 @@ class NavidromeApi(
         }
 
     suspend fun ping() { call("ping") }
+
+    suspend fun scrobble(songId: String, startedAtMs: Long) {
+        require(songId.isNotBlank() && startedAtMs > 0) { "Invalid listening event." }
+        call("scrobble", mapOf("id" to songId, "time" to startedAtMs.toString(), "submission" to "true"), reportClient)
+    }
 
     suspend fun playlists(): List<MusicPlaylist> =
         call("getPlaylists").optJSONObject("playlists")?.optJSONArray("playlist").objects().map {

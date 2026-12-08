@@ -4,7 +4,44 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.2.1 status
+## v0.3.0 status
+
+Current build **0.3.0 / code 8** adds service-owned listening reports and a durable
+account-scoped outbox. **44 JVM / 28 native / 7 focused appearance tests passed**.
+The actual media service qualified a local 34-second listen with activity/display
+off, retained it through a mock-server outage and retried its original start time
+after recovery. Outbox reopen, acknowledgement deduplication, account/logout/
+disable isolation, confirmed clearing and downloaded-owner metadata are covered.
+All tests use mock servers. Existing airplane-mode offline advancement also passes.
+Reviewed versioned captures and tests match APK SHA-256
+`3e012e0d33828be9b9d6ced19ae0e586b33038c5a9da03e28323908b398db7f2`.
+Physical-phone acceptance, reboot scheduling and lost-acknowledgement behavior
+remain unverified; exact-once server delivery cannot be guaranteed by this API.
+
+### Listening-report acceptance on a phone
+
+1. In Settings, confirm reporting is on. Listen to a >=30s track for half its
+   duration or four minutes, whichever comes first. Verify Navidrome records it.
+2. Pause/buffer and seek forward; neither should add listening time. Skip early:
+   no play should report. Repeat/replay a qualified track: each visit can report.
+3. Download a track, disconnect the server/network and listen with the screen off.
+   Confirm a queued record. Reconnect the original endpoint/account and sync;
+   history should use the original listen start, not the reconnect time.
+4. Repeat after process death with saved login, then with session-only login
+   (sign back in). A previously acknowledged visit must not normally resend.
+5. Disable reporting during playback; disabled time must not count. Pending
+   records remain until enabled or explicitly cleared. Confirm clear-pending
+   asks first and does not alter server counts. Check standalone Downloads settings.
+6. Sign out or switch accounts; the old account's pending records must not submit
+   to the new account. Return to the original exact endpoint URL and username.
+   LAN/Tailscale aliases are separate owners; no automatic migration is provided.
+
+Use only your authorized manual acceptance account. Automated tests use mock
+servers exclusively. No external scrobbler is configured, though existing server
+forwarding applies. Lost acknowledgements may produce duplicate retries because
+Subsonic has no client idempotency token. Physical-phone acceptance is pending.
+
+## v0.2.1 status (historical)
 
 Current version **0.2.1 / code 7** puts Your queue and icon + Download on one
 row. Native assertions check 320dp alignment/non-overlap, both click callbacks and
@@ -83,8 +120,9 @@ appearance acceptance test. The historical v0.1.2 suite had ten native tests in 
 
 The v0.1.3 suite adds `NowPlayingAppearanceTest`: compact artwork geometry,
 thin track/round thumb bounds and native seeking, scoped backdrop/older-Android
-fallback configuration, and the actual popup fixture. The full suite now expects
-fifteen native tests, including sample-only login capture. A separate full Android
+fallback configuration, and the actual popup fixture. That historical suite expected
+fifteen native tests, including sample-only login capture. v0.3.0 expects 28 native
+tests, including reporting persistence/UI and a listening-settings capture. A separate full Android
 visual emulator is used to review rendered captures, since the ATD image's
 screenshots are black. The popup capture is the dialog window, not the full display
 or a rendered acceptance check of the backdrop blur; login uses a full-display capture.

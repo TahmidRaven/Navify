@@ -16,6 +16,7 @@ import androidx.media3.session.MediaSessionService
 @UnstableApi
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var listeningTracker: PlaybackListeningTracker? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -50,6 +51,7 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        listeningTracker = PlaybackListeningTracker(player, ListeningReports.get(this))
         val openApp = PendingIntent.getActivity(this, 0,
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -73,6 +75,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        listeningTracker?.release()
+        listeningTracker = null
         session?.run { player.release(); release() }
         session = null
         super.onDestroy()

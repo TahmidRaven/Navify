@@ -1,6 +1,34 @@
 # Navify screenshots
 
-## 0.2.1 — Compact player action row, actual Android captures
+## 0.3.0 — Listening settings, actual Android captures
+
+Captured production composables on the owned Google API-36 visual emulator,
+1080×2400 at 420 dpi, using injected local sample state and generic login
+addresses. These are **native Android captures, not HTML renders**. The listening
+settings image shows illustrative pending/reported totals, not a real account.
+
+All **44 JVM, 28 native API-36 and 7 focused appearance tests passed**.
+Images were visually inspected. Current
+`test-evidence/appearance-result.json` records review, exported image hashes and
+the matching APK SHA-256:
+
+`3e012e0d33828be9b9d6ced19ae0e586b33038c5a9da03e28323908b398db7f2`
+
+<img src="images/0.3.0/listening.png" alt="Native Navify 0.3.0 listening settings with illustrative totals" width="320">
+<img src="images/0.3.0/now-playing.png" alt="Native Navify 0.3.0 preserves the compact queue and Download row" width="320">
+<img src="images/0.3.0/downloads.png" alt="Native Navify 0.3.0 Downloads with sample state" width="320">
+<img src="images/0.3.0/login.png" alt="Native Navify 0.3.0 login with generic example address" width="320">
+
+Listening settings and Downloads are Compose-root PixelCopy images, not whole
+phone frames. Settings uses the shared production reporting composable without
+initializing the production account or server. The player preview crops empty
+window margins and mattes alpha onto `#0B0F12`; its
+[unmodified dialog-window capture](images/0.3.0/now-playing-window.png) is retained.
+Login is a full-display capture. No real credentials, server addresses or library
+are used. These images do not prove backdrop blur or physical-phone behavior.
+`design/listening-reporting.html` remains a separately labelled preview mockup.
+
+## 0.2.1 — Compact player action row, actual Android captures (historical)
 
 Your queue and icon + Download share one centered row. The production composables
 were captured on the owned Google API-36 `Navify_Visual_API36` emulator, 1080×2400
@@ -8,7 +36,7 @@ at 420 dpi, with injected local sample state and generic login addresses. These
 are **native Android captures, not HTML renders**.
 
 All **32 JVM, 21 native and 6 focused appearance tests passed**. Images were
-visually inspected; current `test-evidence/appearance-result.json` records review,
+visually inspected; historical [capture metadata](https://github.com/TahmidRaven/Navify/blob/v0.2.1/test-evidence/appearance-result.json) records review,
 capture/export hashes and matching tested APK SHA-256:
 
 `a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750`
