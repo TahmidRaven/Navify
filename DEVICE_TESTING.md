@@ -4,7 +4,17 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.2.0 status
+## v0.2.1 status
+
+Current version **0.2.1 / code 7** puts Your queue and icon + Download on one
+row. Native assertions check 320dp alignment/non-overlap, both click callbacks and
+the hidden-download state. **32 JVM / 21 native / 6 appearance tests passed**.
+Reviewed new native captures match tested APK SHA-256
+`a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750`.
+The service-owned offline queue/airplane-mode tests pass too. Physical-phone
+acceptance remains separate; the versioned release is v0.2.1.
+
+## v0.2.0 status (historical)
 
 Current version **0.2.0 / code 6** adds song/collection downloads and no-login
 offline playback. **32 JVM, 21 native API-36 and 6 focused appearance tests pass**.

@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "emulator": "Navify_Visual_API36",
   "serial": "emulator-5582",
   "tests": 6,
@@ -9,35 +9,35 @@
     "width": 1080,
     "height": 2400
   },
-  "screenshot_sha256": "14a770877ab0d63fc7d62710f646b541b92757454b42945c8d454ab8fcd1ab1e",
-  "login_screenshot_sha256": "05ffd7188ed4b680384aeb2b39bd2f2aa5ca782acfebcbfc11b7e496d6c2022c",
+  "screenshot_sha256": "40a955dbaffb1d3895a8ff1b21f3e3319ffc845ed59b9e6a1719291684b32673",
+  "login_screenshot_sha256": "9aaa32ee629dae79fe9df4c1c0e4af14837cbc18d63b54993b763978f6d9b636",
   "downloads_screenshot_sha256": "fe152f6afd27aaf31524221912d86c386df164f7cd5d1902f3dbddd3bac948f2",
-  "app_apk_sha256": "226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125",
+  "app_apk_sha256": "a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750",
   "physical_phone_tested": false,
   "visual_reviewed": true,
-  "time": "2026-12-08T17:44:05.825120",
+  "time": "2026-12-08T19:47:26.418325",
   "review_scope": "Native popup, Downloads Compose root and example-address login images inspected; not physical-phone acceptance.",
   "published_images": {
     "now-playing-window.png": {
-      "path": "docs/images/0.2.0/now-playing-window.png",
-      "sha256": "14a770877ab0d63fc7d62710f646b541b92757454b42945c8d454ab8fcd1ab1e"
+      "path": "docs/images/0.2.1/now-playing-window.png",
+      "sha256": "40a955dbaffb1d3895a8ff1b21f3e3319ffc845ed59b9e6a1719291684b32673"
     },
     "now-playing.png": {
-      "path": "docs/images/0.2.0/now-playing.png",
-      "sha256": "ebdee012d90723035f5a769dc52b002eee5e924705475345378eb5030de51b5f"
+      "path": "docs/images/0.2.1/now-playing.png",
+      "sha256": "e76444e95495b684d869fa135d7126efe9396df4b32e193dfee463536489c78a"
     },
     "login.png": {
-      "path": "docs/images/0.2.0/login.png",
-      "sha256": "05ffd7188ed4b680384aeb2b39bd2f2aa5ca782acfebcbfc11b7e496d6c2022c"
+      "path": "docs/images/0.2.1/login.png",
+      "sha256": "9aaa32ee629dae79fe9df4c1c0e4af14837cbc18d63b54993b763978f6d9b636"
     },
     "downloads.png": {
-      "path": "docs/images/0.2.0/downloads.png",
+      "path": "docs/images/0.2.1/downloads.png",
       "sha256": "fe152f6afd27aaf31524221912d86c386df164f7cd5d1902f3dbddd3bac948f2"
     }
   },
   "popup_crop_bounds": [
     15,
-    353,
+    479,
     1065,
     2400
   ],

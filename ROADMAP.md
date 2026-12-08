@@ -1,7 +1,8 @@
 # Navify iterations
 
-Current build/release: **v0.2.0**, version code **6**. Offline downloads have
-passing JVM/native tests and reviewed versioned Android screenshots.
+Current build/release: **v0.2.1**, version code **7**. Queue/Download share one
+player action row. Passed 32 JVM, 21 native and 6 focused appearance tests, with
+reviewed versioned Android captures. Offline playback behavior is unchanged.
 
 ## v0.1.0 — Native streaming foundation
 

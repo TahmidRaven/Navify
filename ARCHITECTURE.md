@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.2.0**, Android version code **6**. Settings reads
+Current version: **v0.2.1**, Android version code **7**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 

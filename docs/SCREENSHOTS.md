@@ -1,6 +1,35 @@
 # Navify screenshots
 
-## 0.2.0 — Actual Android Downloads, player and login
+## 0.2.1 — Compact player action row, actual Android captures
+
+Your queue and icon + Download share one centered row. The production composables
+were captured on the owned Google API-36 `Navify_Visual_API36` emulator, 1080×2400
+at 420 dpi, with injected local sample state and generic login addresses. These
+are **native Android captures, not HTML renders**.
+
+All **32 JVM, 21 native and 6 focused appearance tests passed**. Images were
+visually inspected; current `test-evidence/appearance-result.json` records review,
+capture/export hashes and matching tested APK SHA-256:
+
+`a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750`
+
+<img src="images/0.2.1/now-playing.png" alt="Native Navify 0.2.1 queue and Download on one row" width="400">
+<img src="images/0.2.1/downloads.png" alt="Native Navify 0.2.1 Downloads with local sample state" width="320">
+<img src="images/0.2.1/login.png" alt="Native Navify 0.2.1 login with generic address and no-login Downloads entry" width="320">
+
+[Raw native dialog-window PNG](images/0.2.1/now-playing-window.png) is 1080×2400
+RGBA. The displayed 1050×1921 RGB popup crops empty margins `[15, 479, 1065, 2400]`
+and mattes alpha onto `#0B0F12`; it is not a complete display/backdrop capture.
+Downloads is a 1080×2400 RGBA Compose-root PixelCopy; progress/metadata are
+illustrative fixture state, not proof of a live server download. Login is a
+1080×2400 RGB full-display capture. No real credentials/server/library is used.
+
+The same-row, non-overlapping action geometry and both callbacks are verified at
+320dp. Hidden Download state is verified too. Rendering on real phones, older
+Android, runtime RTL and large font scales remains separate acceptance work.
+`design/player-actions-inline.html` remains a labelled mockup only.
+
+## 0.2.0 — Actual Android Downloads, player and login (historical)
 
 The images under `docs/images/0.2.0/` come from the production composables running
 on the owned Google API-36 `Navify_Visual_API36` emulator (1080×2400, 420 dpi).
@@ -11,7 +40,7 @@ They are **not HTML mockups**. No production ViewModel, real account or real
 server/library is initialized by the appearance fixture.
 
 Capture metadata and reviewed image hashes are in
-`test-evidence/appearance-result.json`, tied to APK SHA-256:
+[historical 0.2.0 metadata](https://github.com/TahmidRaven/Navify/blob/v0.2.0/test-evidence/appearance-result.json), tied to APK SHA-256:
 
 `226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125`
 

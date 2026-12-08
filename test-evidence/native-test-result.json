@@ -6,8 +6,8 @@
   "tests": 21,
   "scope": "Display-off streaming and downloaded playback; mock-server download/reopen/resume/remove; credential-free offline index; downloads UI; login/Keystore; native transport, seeking and appearance fixtures",
   "physical_phone_tested": false,
-  "app_apk_sha256": "226af6265e674d86ee4426ef26d0c8b8f39716b63656acd83832a17a5e583125",
-  "test_apk_sha256": "5d0d883f58b6a917c1a3da8584c609ac42457d5bcd2d3c136244a060127476c5",
-  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-174744.txt",
-  "time": "2026-12-08T17:47:44.799131"
+  "app_apk_sha256": "a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750",
+  "test_apk_sha256": "0765577001fa9aca0a8a85534a53f351a43ee30234cefedb3d51bb8b2034f63f",
+  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-194642.txt",
+  "time": "2026-12-08T19:46:42.405341"
 }

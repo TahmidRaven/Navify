@@ -500,12 +500,17 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
         Text(when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" },
             color = Muted, fontSize = 11.sp, modifier = Modifier.padding(bottom = 12.dp))
         playback.error?.let { ErrorCard(it) }
-        TextButton(onClick = onQueue, modifier = Modifier.semantics { contentDescription = "Your queue · ${playback.queue.size} tracks" }) {
-            Icon(NavifyIcons.Queue, null, Modifier.size(19.dp))
-            Spacer(Modifier.width(8.dp)); Text("Your queue", fontSize = 13.sp, fontWeight = FontWeight.Normal)
-        }
-        if (onDownload != null) TextButton(onClick = onDownload) {
-            Icon(NavifyIcons.Download, null, Modifier.size(19.dp)); Spacer(Modifier.width(8.dp)); Text("Download song", fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onQueue, modifier = Modifier.semantics { contentDescription = "Your queue · ${playback.queue.size} tracks" }) {
+                Icon(NavifyIcons.Queue, null, Modifier.size(19.dp))
+                Spacer(Modifier.width(8.dp)); Text("Your queue", fontSize = 13.sp, fontWeight = FontWeight.Normal)
+            }
+            if (onDownload != null) TextButton(onClick = onDownload,
+                modifier = Modifier.semantics { contentDescription = "Download song" }) {
+                Icon(NavifyIcons.Download, null, Modifier.size(19.dp))
+                Spacer(Modifier.width(8.dp)); Text("Download", fontSize = 13.sp, fontWeight = FontWeight.Normal)
+            }
         }
     }
 }

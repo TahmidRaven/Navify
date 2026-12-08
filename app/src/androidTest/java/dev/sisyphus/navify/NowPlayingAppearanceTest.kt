@@ -37,10 +37,12 @@ class NowPlayingAppearanceTest {
         positionMs = 92_000, durationMs = 240_000, wantsPlayback = true, repeatMode = 2)
 
     @Test fun compactArtworkMatchesApprovedLayout() {
+        var queueClicks = 0
+        var downloadClicks = 0
         compose.setContent {
             MaterialTheme(colorScheme = NavifyColors) {
-                Box(Modifier.requiredWidth(400.dp)) {
-                    NowPlayingContent(playback, null, true, {}, {}, {}) {
+                Box(Modifier.requiredWidth(320.dp)) {
+                    NowPlayingContent(playback, null, true, {}, {}, { queueClicks++ }, onDownload = { downloadClicks++ }) {
                         PlayerControls(playback, {}, {}, {}, {}, {})
                     }
                 }
@@ -49,6 +51,15 @@ class NowPlayingAppearanceTest {
         val artwork = compose.onNodeWithTag("now-playing-artwork").fetchSemanticsNode().boundsInRoot
         assertTrue("Artwork should be compact like the approved mockup, not square: ratio=${artwork.width / artwork.height}",
             artwork.width / artwork.height >= 1.35f)
+        val queue = compose.onNodeWithContentDescription("Your queue · 0 tracks")
+        val download = compose.onNodeWithContentDescription("Download song")
+        val queueBounds = queue.fetchSemanticsNode().boundsInRoot
+        val downloadBounds = download.fetchSemanticsNode().boundsInRoot
+        assertEquals("Actions must share one row at narrow widths", queueBounds.top, downloadBounds.top, 1f)
+        assertTrue("Download must sit beside queue without overlap", downloadBounds.left >= queueBounds.right)
+        compose.onNodeWithText("Download").assertIsDisplayed()
+        queue.performClick(); download.performClick()
+        compose.runOnIdle { assertEquals(1, queueClicks); assertEquals(1, downloadClicks) }
     }
 
     @Test fun seekBarMatchesThinRoundMockupAndKeepsNativeSeeking() {
@@ -65,6 +76,7 @@ class NowPlayingAppearanceTest {
             .assertWidthIsEqualTo(14.dp).assertHeightIsEqualTo(14.dp)
         compose.onNodeWithTag("now-playing-seekbar").performSemanticsAction(SemanticsActions.SetProgress) { it(120_000f) }
         compose.runOnIdle { assertEquals(120_000L, sought) }
+        compose.onNodeWithText("Download").assertDoesNotExist()
     }
 
     @Test fun backdropTreatmentIsScopedToPopupAndHasOlderAndroidFallback() {

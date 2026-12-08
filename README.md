@@ -37,9 +37,9 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.2.0 (version code 6) — offline downloads.**
-Song and collection downloads, no-login local playback and download management
-are included in this version. Get the APK from the versioned GitHub Release below.
+**Current version: v0.2.1 (version code 7) — compact player actions.**
+Your queue and icon + Download share one row instead of using two lines.
+Offline downloads and local playback are preserved from v0.2.0. Get the APK below.
 
 The user's phone screenshot exposed differences missed by v0.1.2's interaction
 tests: oversized square artwork, a thick default Material seek bar and readable
@@ -88,6 +88,9 @@ restoring the previous playback queue after process death is not implemented.
   with **Download collection**. Only download music you may use.
 - **Downloads** shows progress, paused/failed/completed tracks and pause/retry/remove
   actions. Removing a local copy never modifies the server library.
+- Play one completed song with its play icon, tap its title to start there in the
+  downloaded queue, or use **Play all downloaded**. All work offline. These local
+  collections do not create or modify any Navidrome server playlist.
 - Completed audio plays through the existing native media service; its cache-only
   data source has **no network fallback**. Partial downloads are not playable.
 - Downloads can be opened from login without a server connection. When completed
@@ -113,14 +116,14 @@ The HTML design in `design/offline-downloads.html` is a mockup, not an Android
 capture. Mock-server download/resume/reopen/remove and airplane-mode playback
 tests pass; actual Android captures are reviewed below. Phone acceptance is separate.
 
-## Native Android screenshots — v0.2.0
+## Native Android screenshots — v0.2.1
 
 Actual Downloads/popup/login composables captured on the API-36 visual emulator using local
 sample data. No real account or personal endpoints appear in these images.
 
-<img src="docs/images/0.2.0/downloads.png" alt="Navify 0.2.0 native Downloads screen with sample state" width="320">
-<img src="docs/images/0.2.0/now-playing.png" alt="Navify 0.2.0 native Now Playing with download action" width="320">
-<img src="docs/images/0.2.0/login.png" alt="Navify 0.2.0 native login with no-login Downloads entry" width="320">
+<img src="docs/images/0.2.1/downloads.png" alt="Navify 0.2.1 native Downloads screen with sample state" width="320">
+<img src="docs/images/0.2.1/now-playing.png" alt="Navify 0.2.1 native Now Playing with queue and Download beside each other" width="320">
+<img src="docs/images/0.2.1/login.png" alt="Navify 0.2.1 native login with no-login Downloads entry" width="320">
 
 The popup preview is cropped from its native Android dialog window and placed on
 a dark matte for viewing; the unmodified RGBA window capture is retained too.
@@ -131,8 +134,8 @@ illustrative local progress, not a full-display frame or a live server download.
 
 ## Download and install
 
-Get **v0.2.0** from
-[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.2.0).
+Get **v0.2.1** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.2.1).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -143,10 +146,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.2.0 from a terminal:
+Download v0.2.1 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.2.0/Navify-0.2.0-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.2.1/Navify-0.2.1-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -192,6 +195,14 @@ Use HTTPS or a trusted encrypted VPN such as Tailscale for remote listening.
 Persistent account storage uses Keystore encryption; application backups are disabled.
 
 ## Verification and delivery
+
+**v0.2.1:** **32 JVM, 21 native API-36 and 6 focused appearance tests passed**.
+The actual player action row is verified at 320dp for shared vertical alignment,
+non-overlap and both click callbacks. Download remains hidden when unavailable.
+Existing offline/airplane-mode, service, repeat, seeking and credential tests pass.
+Reviewed native Downloads/player/login captures and tests match APK SHA-256
+`a333229710aa40309699ca7bf26ef03433db3bf03a3dfb5e3db9e6918f3fa750`.
+Physical-phone acceptance remains pending.
 
 **v0.2.0:** **32 JVM tests, 21 API-36 native tests and 6 focused appearance tests
 passed**. Download/reopen-without-login, removal, resumable byte ranges, saved

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 — 2026-12-08
+
+- Place the Tabler queue icon + Your queue and download icon + Download beside
+  each other on one centered row, removing the extra Download song line.
+- Keep full Download song accessibility semantics, both callbacks and the
+  queue-only centered state when no download action is available.
+- Extend native appearance checks for same-row, non-overlapping placement and
+  clickable actions at 320dp, plus hidden download action when unavailable.
+- Playback/download behavior, white circular controls, repeat and branding stay
+  unchanged. Passed 32 JVM, 21 native and 6 appearance tests; reviewed versioned
+  Android captures match the release APK.
+
 ## 0.2.0 — 2026-12-08
 
 - Implement explicit song and playlist/album downloads with Media3 DownloadManager
