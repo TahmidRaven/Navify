@@ -74,6 +74,8 @@ fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = view
     val library by model.library.collectAsStateWithLifecycle()
     val playback by model.playback.collectAsStateWithLifecycle()
     val offline by model.offline.collectAsStateWithLifecycle()
+    val updates by model.updateState.collectAsStateWithLifecycle()
+    var showUpdates by rememberSaveable { mutableStateOf(false) }
     var standaloneDownloads by rememberSaveable { mutableStateOf(false) }
     val requestNotifications by rememberUpdatedState(onPlaybackRequested)
     LaunchedEffect(model) { model.downloadEvents.collect { requestNotifications() } }
@@ -89,10 +91,21 @@ fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = view
     }
     MaterialTheme(colorScheme = NavifyColors) {
         androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = Ink) {
-            if (standaloneDownloads) OfflineLibraryScreen(library, playback, offline, model, onPlaybackRequested) { standaloneDownloads = false }
-            else if (library.account == null) LoginScreen(library, model::connect, model::retrySavedLogin, model::logout,
-                onDownloads = { standaloneDownloads = true }, downloadedCount = offline.entries.count { it.ready })
-            else LibraryApp(library, playback, model, onPlaybackRequested)
+            Column {
+                updates.release?.let { AppUpdateNotice(it.version) { showUpdates = true } }
+                Box(Modifier.weight(1f)) {
+                    if (standaloneDownloads) OfflineLibraryScreen(library, playback, offline, model, onPlaybackRequested) { standaloneDownloads = false }
+                    else if (library.account == null) LoginScreen(library, model::connect, model::retrySavedLogin, model::logout,
+                        onDownloads = { standaloneDownloads = true }, downloadedCount = offline.entries.count { it.ready },
+                        onUpdates = { showUpdates = true })
+                    else LibraryApp(library, playback, model, onPlaybackRequested)
+                }
+            }
+            if (showUpdates) ModalBottomSheet(onDismissRequest = { showUpdates = false }, containerColor = Surface) {
+                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(24.dp)) {
+                    AppUpdateSection(updates, model.appUpdates)
+                }
+            }
         }
     }
 }
@@ -100,7 +113,7 @@ fun NavifyApp(onPlaybackRequested: () -> Unit = {}, model: MusicViewModel = view
 @Composable
 internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Unit, retrySaved: (String?) -> Unit,
     changeAccount: () -> Unit, homePreset: String = BuildConfig.HOME_SERVER, tailscalePreset: String = BuildConfig.TAILSCALE_SERVER,
-    onDownloads: (() -> Unit)? = null, downloadedCount: Int = 0) {
+    onDownloads: (() -> Unit)? = null, downloadedCount: Int = 0, onUpdates: (() -> Unit)? = null) {
     var server by rememberSaveable { mutableStateOf(tailscalePreset.ifBlank { homePreset }) }
     var username by rememberSaveable { mutableStateOf("") }
     // Deliberately not rememberSaveable: passwords must not enter Android saved-state bundles.
@@ -125,6 +138,7 @@ internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Uni
         if (onDownloads != null) OutlinedButton(onClick = onDownloads, modifier = Modifier.fillMaxWidth()) {
             Icon(NavifyIcons.Download, null); Spacer(Modifier.width(8.dp)); Text("Downloads · $downloadedCount ready offline")
         }
+        if (onUpdates != null) TextButton(onClick = onUpdates) { Text("App updates", fontSize = 12.sp) }
         if (state.savedLoginAvailable) {
             Text("Your encrypted login is saved", fontWeight = FontWeight.Bold)
             Text(state.savedLoginLabel, color = Muted, fontSize = 13.sp)
@@ -262,6 +276,7 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     var showQueue by rememberSaveable { mutableStateOf(false) }
     var showListening by rememberSaveable { mutableStateOf(false) }
     val listening by model.listeningState.collectAsStateWithLifecycle()
+    val updates by model.updateState.collectAsStateWithLifecycle()
     BackHandler(!showPlayer && !showQueue && !showListening, exit)
     Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null), containerColor = Ink, bottomBar = {
         if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
@@ -269,7 +284,7 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(padding)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = exit, modifier = Modifier.weight(1f)) { Icon(NavifyIcons.Back, null); Spacer(Modifier.width(8.dp)); Text(if (library.account == null) "Connect to server" else "Back to library") }
-                IconButton(onClick = { showListening = true }) { Icon(NavifyIcons.Settings, "Listening history settings") }
+                IconButton(onClick = { showListening = true }) { Icon(NavifyIcons.Settings, "Offline settings") }
             }
             playback.error?.let { Text(it, color = Mint, modifier = Modifier.padding(horizontal = 22.dp)) }
             DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
@@ -282,6 +297,8 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     if (showListening) ModalBottomSheet(onDismissRequest = { showListening = false }, containerColor = Surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(24.dp)) {
             ListeningReportingSettings(listening, model.listeningReports::setEnabled, model.listeningReports::requestSync, model.listeningReports::clearPending)
+            HorizontalDivider(Modifier.padding(vertical = 20.dp), color = Color(0xFF2B383F))
+            AppUpdateSection(updates, model.appUpdates)
         }
     }
 }
@@ -603,6 +620,7 @@ private fun QueueSheet(playback: PlaybackState, model: MusicViewModel, onDismiss
 @Composable
 private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit) {
     val listening by model.listeningState.collectAsStateWithLifecycle()
+    val updates by model.updateState.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 26.dp).padding(bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -611,6 +629,8 @@ private fun SettingsSheet(library: LibraryState, model: MusicViewModel, onDismis
             Text("Signed in as ${library.account?.username.orEmpty()}", color = Muted)
             HorizontalDivider(color = Color(0xFF2B383F))
             ListeningReportingSettings(listening, model.listeningReports::setEnabled, model.listeningReports::requestSync, model.listeningReports::clearPending)
+            HorizontalDivider(color = Color(0xFF2B383F))
+            AppUpdateSection(updates, model.appUpdates)
             HorizontalDivider(color = Color(0xFF2B383F))
             Text("A real Android music player", fontWeight = FontWeight.Bold)
             Text("The queue lives in an Android media service, not a browser tab. Start playback once and use your lock-screen or notification controls.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)

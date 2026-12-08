@@ -1,8 +1,9 @@
 # Navify iterations
 
-Current build/release: **v0.3.0**, version code **8**. Service-owned listening
-reports and offline retry are implemented. Passed 44 JVM, 28 native and 7 focused
-appearance tests with reviewed Android captures. Queue/Download still share one row.
+Current build/release: **v0.4.0**, version code **9**. Manual and opt-in daily update
+checking are implemented. Passed 60 JVM, 38 native and 8 focused appearance tests
+with reviewed native captures matching the release APK. Queue/Download still share
+one row; native playback/reporting are preserved.
 
 ## v0.1.0 — Native streaming foundation
 
@@ -114,6 +115,18 @@ built-in downloading/Downtify integration, or changes to the real server/library
   captures. Actual-service screen-off reporting retries original timestamps after
   a mock-server outage. Phone acceptance and reboot scheduling remain unverified.
 
+## v0.4.0 — In-app update checking
+
+- Manual GitHub checks, including prereleases; opt-in daily metadata checks.
+- Available-version notice, release notes/link, manual APK download/progress/cancel.
+- Checksum/size, HTTPS origin, Android package/version and current certificate
+  validation before explicit Android settings/installer handoff.
+- Private, scoped read-only APK sharing; no silent install or automatic download.
+- Preserve music downloads, credentials and player layout. Warn before restarting
+  playback/process for installation; real update replacement still needs acceptance.
+- Passed 60 JVM, 38 native and 8 focused appearance tests; reviewed actual Android
+  captures matching the versioned release APK and prepared source/checksum assets.
+
 ## Later iterations — not yet implemented
 
 - Automatic cache management, smart downloads and broader offline synchronization.
@@ -121,7 +134,7 @@ built-in downloading/Downtify integration, or changes to the real server/library
 - Playlist editing and more detailed library filters.
 - Full in-app listening statistics and richer history visualization.
 - Android Auto, widgets and additional personalization.
-- Signed release/update workflow and additional device testing.
+- Production signing-key lifecycle and additional device testing.
 - Consider network handover and queue migration separately, with explicit
   authenticated-stream and playback-continuity tests.
 

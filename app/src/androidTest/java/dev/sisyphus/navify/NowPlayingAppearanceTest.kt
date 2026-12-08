@@ -118,7 +118,7 @@ class NowPlayingAppearanceTest {
             MaterialTheme(colorScheme = NavifyColors) {
                 Surface(Modifier.fillMaxSize(), color = NavifyColors.background) {
                     LoginScreen(LibraryState(), { _, _ -> }, {}, {},
-                        homePreset = "http://192.168.0.100:4533", tailscalePreset = "http://100.64.0.10:4533", onDownloads = {}, downloadedCount = 3)
+                        homePreset = "http://192.168.0.100:4533", tailscalePreset = "http://100.64.0.10:4533", onDownloads = {}, downloadedCount = 3, onUpdates = {})
                 }
             }
         }
@@ -171,6 +171,23 @@ class NowPlayingAppearanceTest {
         exportCapture("listening-native")
     }
 
+    @Test fun captureActualNativeAppUpdateSettings() {
+        compose.setContent {
+            MaterialTheme(colorScheme = NavifyColors) {
+                Surface(Modifier.fillMaxSize(), color = NavifyColors.background) {
+                    Column(Modifier.padding(horizontal = 26.dp, vertical = 48.dp)) {
+                        AppUpdateSettings(AppUpdateState(release = UpdateRelease("v0.5.0", "Illustrative release notes", 23_000_000, "a".repeat(64))),
+                            {}, {}, {}, {}, {}, {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("App updates").assertIsDisplayed()
+        compose.onNodeWithText("Navify 0.5.0 is available").assertIsDisplayed()
+        compose.waitForIdle()
+        exportCapture("updates-native")
+    }
+
     private fun exportCapture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val required = InstrumentationRegistry.getArguments().getString("requireScreenshots") == "true"
@@ -181,7 +198,7 @@ class NowPlayingAppearanceTest {
         // the dialog surface and show only the blurred activity underneath it.
         val screenshot = when (name) {
             "now-playing-native" -> compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
-            "downloads-native", "listening-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
+            "downloads-native", "listening-native", "updates-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
             else -> instrumentation.uiAutomation.takeScreenshot()
         }
         if (required) assertNotNull("Visual emulator must provide a rendered capture", screenshot)

@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.3.0**, Android version code **8**. Settings reads
+Current version: **v0.4.0**, Android version code **9**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -120,6 +120,42 @@ ticker must never stop playback or advancement.
   and service-owned sampling; no UI lifecycle dependency.
 - `ListeningStore.kt` / `ListeningReports.kt`: private SQLite outbox, settings,
   account checks, serialized sync and credential-free WorkManager scheduling.
+- `UpdateRelease.kt` / `GitHubUpdates.kt`: strict semantic versions, canonical
+  official-repository URLs, bounded public metadata and APK HTTP, HTTPS redirect
+  allowlist, asset size/SHA verification. This client never receives an account.
+- `AppUpdates.kt`: opt-in network-constrained 24-hour metadata worker, private
+  update cache, persisted candidate/preferences, serialized manual actions and
+  observable progress/errors. No background download or silent installation.
+- `UpdateInstaller.kt` / `AppUpdateUi.kt`: Android package/version/min-SDK/current
+  certificate checks, scoped read-only FileProvider URI and explicit system
+  settings/installer handoff after user confirmation. Android independently
+  validates the install; no app self-replacement or shell/root install is used.
+
+## v0.4.0 update boundary
+
+The only source is the public `TahmidRaven/Navify` GitHub releases feed. The newest
+eligible semantic version among the 100 recent published releases is considered,
+including prerelease-flagged releases. Candidates must contain the exact versioned
+Navify debug APK and either an asset SHA-256 digest or exact checksum-file entry.
+Metadata may not supply another repository, arbitrary executable URL or downgrade.
+Redirect destinations are checked before requesting them. Check/download errors
+are safe fixed messages, not raw remote content or exception URLs.
+
+Daily checking is off by default and persisted independently of login. WorkManager
+owns the periodic metadata check and may defer it; it does not download, install
+or notify. In-app state/notice surfaces the candidate. A mutex serializes checks,
+downloads and install validation. Foreground downloads are cancellable, bounded
+and non-resumable; they can be interrupted by process death. Incomplete files are
+not exposed to the installer. A ready cache is revalidated after reopen and again
+before handoff. Files remain inside private cache; only `updates/ready/` is shared
+by the non-exported FileProvider with a temporary read grant.
+
+The user must request every APK download and confirm every install. Android's
+unknown-app-source settings and installer handle authorization. Same package/key
+and a higher version code are required; signing-key rotation is deliberately not
+implemented. Installation stops the process/playback but retains ordinary app
+data. This is a personal sideload workflow, not a Play Store in-app update API.
+No Navidrome endpoint, credential, cookie, token or device ID is sent to GitHub.
 
 Kotlin and coroutines implement state and asynchronous work; Jetpack Compose
 renders the interface, Media3 owns playback, OkHttp carries protocol requests and
@@ -217,6 +253,13 @@ screens while the popup is closed or change native playback ownership.
   reopen/acknowledgement, account/logout/disable behavior and downloaded-owner
   metadata are tested separately. Reboot scheduling and real-phone behavior are
   not established by these tests.
+- v0.4.0 passed 60 JVM, 38 native API-36 and 8 focused appearance tests against one
+  APK, with reviewed update/login/listening/Downloads/player captures. Fake GitHub
+  tests cover versions, links, checksums, redirects and failures. Native tests
+  cover consent persistence, explicit UI actions, current APK identity/version/
+  certificate validation and scoped read-only sharing. No real installer upgrade,
+  24-hour scheduling interval or physical phone was exercised. Reviewed captures
+  match the release APK; older evidence is retained under its historical tag.
 
 ## Known limits
 

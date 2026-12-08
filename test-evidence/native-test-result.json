@@ -3,11 +3,11 @@
   "serial": "emulator-5580",
   "transport": "127.0.0.1:5581",
   "passed": true,
-  "tests": 28,
-  "scope": "Display-off streaming/downloaded playback and qualified listening reports; durable outbox/retry/account isolation; downloads and reporting UI; login/Keystore; native transport, seeking and appearance fixtures",
+  "tests": 38,
+  "scope": "Update opt-in/reopen/errors, signed APK identity and scoped installer URI, update UI; display-off streaming/downloaded playback and listening reports; outbox/account isolation; login/Keystore; native transport and appearance fixtures",
   "physical_phone_tested": false,
-  "app_apk_sha256": "3e012e0d33828be9b9d6ced19ae0e586b33038c5a9da03e28323908b398db7f2",
-  "test_apk_sha256": "b081998a99ccee7ef620a14543c79602b07e9856ad9f4cff626545cc30ea4911",
-  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-210825.txt",
-  "time": "2026-12-08T21:08:26.011137"
+  "app_apk_sha256": "1739e049259f4791c3c3b701132142c893db3350ab5c2dfd45a2a348bca1ccc7",
+  "test_apk_sha256": "317cb8807161ece9adf6aee8a2b9881a9d957522acc73d6b02275c3e811f07c1",
+  "log": "T:\\CODE\\Navify\\test-evidence\\native-tests-20261208-224632.txt",
+  "time": "2026-12-08T22:46:32.360160"
 }

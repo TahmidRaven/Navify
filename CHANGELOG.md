@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+- Add manual in-app GitHub update checks and an off-by-default daily metadata
+  check using network-constrained WorkManager scheduling, including prereleases.
+- Expose update settings at login, connection Settings and offline Downloads;
+  show available updates in-app with notes, official release link and download.
+- Require explicit download/install actions. Show progress/cancel, preserve music
+  downloads, and warn that installation stops playback and restarts the app.
+- Bound public metadata/APK downloads, allow only HTTPS GitHub/CDN URLs and require
+  expected size/SHA-256, matching package/version, higher version code, compatible
+  Android and the installed signing certificate before installer handoff.
+- Use a private APK cache and narrowly scoped FileProvider read grant. Android
+  handles unknown-source permission and final confirmation/signature verification.
+- Keep updater traffic separate from Navidrome credentials and playback ownership.
+  Daily checks neither download automatically nor silently install.
+- Pass 60 JVM, 38 native API-36 and 8 focused appearance tests against the same
+  APK. Retain reviewed update/login/listening/Downloads/player captures under
+  `docs/images/0.4.0/`, matching the verified release APK and existing signing key.
+- Phone/OEM/older-Android installation, actual future-version replacement and
+  24-hour background cadence remain separate manual acceptance work.
+
 ## 0.3.0 — 2026-12-08
 
 - Count qualified plays inside the native playback service: tracks >=30 seconds,

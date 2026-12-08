@@ -37,8 +37,12 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.3.0 (version code 8) — Navidrome listening reports.**
-Qualified listens update Navidrome counts/history, including queued offline listens.
+**Current version: v0.4.0 (version code 9) — in-app update checking.**
+Manual and optional daily GitHub checks are implemented and verified with
+**60 JVM, 38 native and 8 focused appearance tests**. Get the verified APK from
+GitHub Releases below. Install this version manually once to enable future in-app
+update checking.
+Qualified listening reports and offline playback are preserved.
 Your queue and icon + Download still share one row, with offline playback preserved.
 
 The user's phone screenshot exposed differences missed by v0.1.2's interaction
@@ -145,15 +149,56 @@ tests pass; actual Android captures are reviewed below. Phone acceptance is sepa
 
 `design/listening-reporting.html` is the preview mockup, not an Android capture.
 
-## Native Android screenshots — v0.3.0
+## App updates — v0.4.0
 
-Actual listening-settings/Downloads/popup/login composables captured on the API-36 visual emulator using local
+- Open **App updates** from login, connection Settings or standalone Downloads'
+  settings. **Check for updates** works without a Navidrome account and includes
+  published GitHub prereleases from `TahmidRaven/Navify`, not just GitHub's
+  stable-only `/latest` endpoint. Semantic version comparison ignores older/equal
+  releases; the actual APK must also have a higher Android version code.
+- **Check daily defaults off.** Opting in schedules a network-constrained
+  WorkManager check about every 24 hours. Android can defer it for battery/Doze or
+  connectivity; it is not an exact-time alarm. Available updates appear in-app,
+  including a notice at login/library/Downloads. No notification permission is
+  needed, and no background APK download or automatic installation happens.
+- Review release notes or open the official GitHub release, then explicitly tap
+  **Download update**. Keep Navify open until the download finishes. Progress and
+  cancellation apply only to the app-update APK, never your downloaded music.
+  Interrupted APK downloads restart; they do not resume byte ranges.
+- Downloads use trusted HTTPS GitHub/CDN URLs only, a 150 MB limit, expected asset
+  size and SHA-256 (GitHub asset digest, or the exact `SHA256SUMS.txt` entry for
+  older releases). Before offering installation, Navify also checks the APK's
+  package, version name/code, Android compatibility and current signing certificate.
+  Android performs its own signature verification during installation.
+- Tap **Install update**, confirm the playback/restart warning, and approve in
+  Android's installer. Android may first ask you to allow updates from Navify;
+  return and tap Install again after granting permission. Nothing installs silently.
+- Same-package/same-key upgrades keep encrypted login, downloaded music and app
+  preferences. **Installing stops playback and restarts the app**; the live queue
+  is not restored. Do not uninstall the old app to update it.
+- The updater never uses Navidrome credentials. GitHub receives a normal public
+  HTTPS request (including your network IP); no token, personal server URL, account
+  details or device identifier is attached. Anonymous GitHub rate limits apply;
+  failed/offline checks are not reported as “up to date.”
+- APKs live in a replaceable private update cache, separate from music storage.
+  Only its verified-ready directory can be temporarily shared read-only with the
+  installer through FileProvider. Changing the signing key requires a separately
+  planned migration; certificate rotation is not accepted by this updater.
+
+`design/app-updates.html` is the design preview, not a native screenshot. v0.3.0
+does not contain this feature: install the new build manually once to bootstrap
+in-app checking. v0.4.0 will report up to date until a newer release is published.
+
+## Native Android screenshots — v0.4.0
+
+Actual update/listening settings, Downloads, popup and login composables captured on the API-36 visual emulator using local
 sample data. No real account or personal endpoints appear in these images.
 
-<img src="docs/images/0.3.0/listening.png" alt="Navify 0.3.0 native listening settings with illustrative pending and reported counts" width="320">
-<img src="docs/images/0.3.0/downloads.png" alt="Navify 0.3.0 native Downloads screen with sample state" width="320">
-<img src="docs/images/0.3.0/now-playing.png" alt="Navify 0.3.0 native Now Playing with queue and Download beside each other" width="320">
-<img src="docs/images/0.3.0/login.png" alt="Navify 0.3.0 native login with no-login Downloads entry" width="320">
+<img src="docs/images/0.4.0/updates.png" alt="Navify 0.4.0 native update settings with illustrative future-version state" width="320">
+<img src="docs/images/0.4.0/listening.png" alt="Navify 0.4.0 native listening settings with illustrative counts" width="320">
+<img src="docs/images/0.4.0/downloads.png" alt="Navify 0.4.0 native Downloads with sample state" width="320">
+<img src="docs/images/0.4.0/now-playing.png" alt="Navify 0.4.0 native Now Playing preserves queue and Download beside each other" width="320">
+<img src="docs/images/0.4.0/login.png" alt="Navify 0.4.0 native generic login with App updates entry" width="320">
 
 The popup preview is cropped from its native Android dialog window and placed on
 a dark matte for viewing; the unmodified RGBA window capture is retained too.
@@ -163,11 +208,12 @@ illustrative local progress, not a full-display frame or a live server download.
 [capture details and limits](docs/SCREENSHOTS.md).
 Listening settings is also a Compose-root capture; its counters are illustrative
 fixture data, not the creator's listening history.
+The update image's 0.5.0 candidate is illustrative, not a published-release claim.
 
 ## Download and install
 
-Get **v0.3.0** from
-[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.3.0).
+Get **v0.4.0** from
+[GitHub Releases](https://github.com/TahmidRaven/Navify/releases/tag/v0.4.0).
 The personal test APK includes the creator's convenience server addresses,
 but **no Navidrome username or password**. Those addresses do not give access to
 the private server; your device still needs the appropriate network and account.
@@ -178,10 +224,10 @@ you to allow **Install unknown apps** for your browser. Enable Tailscale for the
 remote route, or use the home LAN route. Enter your existing Navidrome credentials;
 enable **Save login on this phone** only if you want them retained.
 
-Download v0.3.0 from a terminal:
+Download v0.4.0 from a terminal:
 
 ```powershell
-curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.3.0/Navify-0.3.0-debug.apk
+curl.exe -fL -o Navify.apk https://github.com/TahmidRaven/Navify/releases/download/v0.4.0/Navify-0.4.0-debug.apk
 ```
 
 On Linux/macOS use `curl` instead of `curl.exe`. Curl downloads the file; Android
@@ -227,6 +273,20 @@ Use HTTPS or a trusted encrypted VPN such as Tailscale for remote listening.
 Persistent account storage uses Keystore encryption; application backups are disabled.
 
 ## Verification and delivery
+
+**v0.4.0:** **60 JVM, 38 native API-36 and 8 focused appearance
+tests passed**. Mock GitHub tests cover version/prerelease ordering, canonical
+repository links, legacy checksums, redirect rejection, download SHA/progress and
+public rate-limit errors. Native tests cover default-off/persistent daily consent,
+manual checks without login, safe failures, explicit download/install callbacks,
+APK package/version/current-certificate validation and the scoped read-only
+installer URI. Existing service/offline/reporting tests also passed. Reviewed
+update/login/listening/Downloads/player captures match APK SHA-256
+`1739e049259f4791c3c3b701132142c893db3350ab5c2dfd45a2a348bca1ccc7`.
+Tests do not replace the app through Android's installer or wait through a real
+24-hour worker cycle. Phone/OEM/older-Android installation and actual future-version
+replacement remain acceptance work. No automatic download, silent install or
+real Navidrome server test was performed.
 
 **v0.3.0:** **44 JVM, 28 native API-36 and 7 focused appearance tests passed**.
 The actual playback service qualified a local 34-second listen with its activity
@@ -284,7 +344,7 @@ fix, then passed.
 The seek-bar test verifies a 3dp track, a 14dp round thumb and native SetProgress
 seeking. Historical 0.1.3 captures belong to APK SHA-256
 `ec0106cdd332f0d0319044976b86040f374483ff9df7dc28de78d1dfeaf41ca2`.
-Historical tags retain their capture metadata; current evidence identifies v0.3.0.
+Historical tags retain their capture metadata; current evidence identifies v0.4.0.
 Evidence must not be silently reused for a rebuilt APK with a different hash.
 
 Only one emulator's rendering has been reviewed. Runtime RTL gestures, real-art

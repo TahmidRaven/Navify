@@ -1,6 +1,36 @@
 # Navify screenshots
 
-## 0.3.0 — Listening settings, actual Android captures
+## 0.4.0 — App updates, actual Android captures
+
+Production composables captured on the owned Google API-36 visual emulator,
+1080×2400 at 420 dpi, using injected local state and generic login addresses.
+These are **native Android captures, not HTML mockups**. The update image's
+**0.5.0 available** state is illustrative only: it does not claim that release
+exists. Daily checking is shown off, matching the production default.
+
+All **60 JVM, 38 native API-36 and 8 focused appearance tests passed**.
+Images were visually inspected. The APK-bound capture metadata
+in `test-evidence/appearance-result.json` identifies SHA-256:
+
+`1739e049259f4791c3c3b701132142c893db3350ab5c2dfd45a2a348bca1ccc7`
+
+<img src="images/0.4.0/updates.png" alt="Native Navify 0.4.0 app update settings, illustrative future-release state" width="320">
+<img src="images/0.4.0/login.png" alt="Native Navify 0.4.0 generic login with App updates entry" width="320">
+<img src="images/0.4.0/now-playing.png" alt="Native Navify 0.4.0 preserves approved queue and Download player row" width="320">
+<img src="images/0.4.0/downloads.png" alt="Native Navify 0.4.0 Downloads with local fixture data" width="320">
+<img src="images/0.4.0/listening.png" alt="Native Navify 0.4.0 listening settings with illustrative totals" width="320">
+
+Updates, Downloads and listening settings are Compose-root PixelCopy images;
+login is a full-display capture. Player is the inspected crop/dark-matte preview
+of the retained [native dialog-window capture](images/0.4.0/now-playing-window.png),
+not a full-phone/backdrop image. No real account or personal server is used, and
+the fixture performs no real GitHub check, APK download or installation.
+Images do not certify Android installer behavior, future-version replacement,
+24-hour scheduling, physical phones or backdrop blur. `design/app-updates.html`
+remains the separately labelled preview mockup. The update-capable APK must first
+be installed manually; v0.3.0 cannot check for updates itself.
+
+## 0.3.0 — Listening settings, actual Android captures (historical)
 
 Captured production composables on the owned Google API-36 visual emulator,
 1080×2400 at 420 dpi, using injected local sample state and generic login
@@ -8,8 +38,8 @@ addresses. These are **native Android captures, not HTML renders**. The listenin
 settings image shows illustrative pending/reported totals, not a real account.
 
 All **44 JVM, 28 native API-36 and 7 focused appearance tests passed**.
-Images were visually inspected. Current
-`test-evidence/appearance-result.json` records review, exported image hashes and
+Images were visually inspected. Historical
+[capture metadata](https://github.com/TahmidRaven/Navify/blob/v0.3.0/test-evidence/appearance-result.json) records review, exported image hashes and
 the matching APK SHA-256:
 
 `3e012e0d33828be9b9d6ced19ae0e586b33038c5a9da03e28323908b398db7f2`

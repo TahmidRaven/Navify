@@ -41,6 +41,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     internal val offline = offlineStore.state
     internal val listeningReports = ListeningReports.get(application)
     internal val listeningState = listeningReports.state
+    internal val appUpdates = AppUpdates.get(application)
+    internal val updateState = appUpdates.state
     private val _downloadEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     internal val downloadEvents = _downloadEvents.asSharedFlow()
     private var api: NavidromeApi? = null

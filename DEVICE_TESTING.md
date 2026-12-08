@@ -4,7 +4,47 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.3.0 status
+## v0.4.0 status
+
+Current build **0.4.0 / code 9** adds manual and opt-in daily GitHub update
+checks. **60 JVM / 38 native API-36 / 8 focused appearance tests passed**.
+Reviewed captures and test evidence match APK SHA-256
+`1739e049259f4791c3c3b701132142c893db3350ab5c2dfd45a2a348bca1ccc7`.
+The native suite covers consent persistence, manual checking, safe errors, APK
+package/version/current-signing-certificate validation and scoped installer URI
+sharing, plus existing offline/reporting/playback regressions. It does not launch
+the real installer or replace the test app during instrumentation. Real 24-hour
+cadence, phone/OEM/older-Android permission/install and future-version replacement
+remain unverified. The versioned release is v0.4.0.
+
+### App-update phone acceptance
+
+1. Install the new build manually once; v0.3.0 has no in-app updater. Confirm App
+   updates is accessible without login and from normal/offline settings.
+2. Daily checking starts off. A manual check should report up to date when no
+   newer release exists, a safe offline/rate-limit error when unavailable, and
+   never confuse a failed request with up-to-date status.
+3. With a future newer same-key release published, inspect its version/notes and
+   official URL. No APK should download until you tap Download update. Cancel
+   midway and retry; this must not remove downloaded music.
+4. After verification, tap Install update. Confirm the restart warning. Grant
+   Android's allow-updates-from-Navify permission if requested, return and tap
+   Install again. Cancel the system installer once; no app replacement should
+   occur. Then explicitly approve an authorized update when ready to stop music.
+5. Confirm package/signing continuity, higher version code, retained saved login,
+   downloads and preferences. Queue/process restoration is not promised.
+6. Opt into daily checks; observe a later network-constrained check. Android may
+   defer it beyond 24 hours. Updates appear in-app, not as notification prompts or
+   silent downloads. Disable and confirm no new periodic metadata checks start.
+7. Test on the oldest supported Android and an OEM phone; unknown-source settings,
+   package installation and background scheduling may differ.
+
+Automated tests use loopback fake GitHub responses or the owned emulator's existing
+APK as an identity fixture; they do not install an upgrade or access real server
+accounts. Full future-version replacement and actual 24-hour cadence require
+separate manual acceptance; an assembled APK is not evidence for those paths.
+
+## v0.3.0 status (historical)
 
 Current build **0.3.0 / code 8** adds service-owned listening reports and a durable
 account-scoped outbox. **44 JVM / 28 native / 7 focused appearance tests passed**.
