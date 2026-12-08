@@ -1,0 +1,4 @@
+# Original upstream bytes must match manifest.json on every platform.
+third_party/tabler/**/*.svg -text
+third_party/tabler/LICENSE -text
+app/src/main/assets/tabler-LICENSE.txt -text
