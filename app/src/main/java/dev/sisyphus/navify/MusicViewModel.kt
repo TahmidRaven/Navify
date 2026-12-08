@@ -1,0 +1,341 @@
+package dev.sisyphus.navify
+
+import android.app.Application
+import android.content.ComponentName
+import android.net.Uri
+import android.os.Bundle
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+@UnstableApi
+class MusicViewModel(application: Application) : AndroidViewModel(application) {
+    private val vault = AccountVault(application)
+    private var api: NavidromeApi? = null
+    private var sessionGeneration = 0
+    private val vaultLock = Mutex()
+    private var savedAccount: Account? = null
+    private var connectJob: Job? = null
+    private var mixJob: Job? = null
+    private var playbackRequest = 0
+    private var controller: MediaController? = null
+    private val controllerReady = CompletableDeferred<MediaController>()
+    private var searchJob: Job? = null
+    private var detailJob: Job? = null
+    private var playbackError: String? = null
+    private val _library = MutableStateFlow(LibraryState(connecting = true))
+    val library = _library.asStateFlow()
+    private val _playback = MutableStateFlow(PlaybackState())
+    val playback = _playback.asStateFlow()
+    private val controllerFuture = MediaController.Builder(application,
+        SessionToken(application, ComponentName(application, PlaybackService::class.java))).buildAsync()
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) { updatePlayback() }
+        override fun onPlayerError(error: PlaybackException) {
+            playbackError = "Playback stopped (${error.errorCodeName}). Check your connection, then press play to retry."
+            updatePlayback()
+        }
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            playbackError = null
+            updatePlayback()
+        }
+    }
+
+    init {
+        controllerFuture.addListener({
+            try {
+                controller = controllerFuture.get().also { it.addListener(listener) }
+                controllerReady.complete(controller!!)
+                updatePlayback()
+            } catch (_: Exception) {
+                controllerReady.completeExceptionally(IllegalStateException("The Android audio service could not start. Reopen Navify."))
+                _playback.update { it.copy(error = "The Android audio service could not start. Reopen Navify.") }
+            }
+        }, ContextCompat.getMainExecutor(application))
+        viewModelScope.launch {
+            try {
+                val saved = withContext(Dispatchers.IO) { vaultLock.withLock { vault.load() } }
+                if (sessionGeneration != 0) return@launch
+                savedAccount = saved
+                if (saved == null) _library.update { it.copy(connecting = false) }
+                else {
+                    _library.update { it.copy(savedLoginAvailable = true, savedLoginLabel = "${saved.username} · ${saved.server}",
+                        savedLoginServer = saved.server) }
+                    connect(saved, LoginPersistence.RESTORE)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                if (sessionGeneration == 0) _library.update { it.copy(connecting = false,
+                    error = "The saved login could not be opened securely. Please sign in again.") }
+            }
+        }
+    }
+
+    fun connect(account: Account, rememberLogin: Boolean) = connect(account,
+        if (rememberLogin) LoginPersistence.SAVE else LoginPersistence.SESSION_ONLY)
+
+    private fun connect(account: Account, persistence: LoginPersistence) {
+        if (account.username.isBlank() || account.password.isBlank()) {
+            _library.update { it.copy(error = "Enter your Navidrome username and password.", connecting = false) }
+            return
+        }
+        val generation = ++sessionGeneration
+        connectJob?.cancel()
+        _library.update { it.copy(connecting = true, error = null) }
+        connectJob = viewModelScope.launch {
+            try {
+                val normalized = account.copy(server = normalizeServer(account.server).toString(), username = account.username.trim())
+                val client = NavidromeApi(normalized)
+                client.ping()
+                if (generation != sessionGeneration) return@launch
+                val retained = withContext(Dispatchers.IO) {
+                    vaultLock.withLock {
+                        if (generation != sessionGeneration) return@withLock null
+                        applyLoginPersistence(normalized, persistence, vault::save, { vault.clear(); Unit })
+                    }
+                }
+                if (generation != sessionGeneration) return@launch
+                savedAccount = retained
+                api = client
+                _library.value = LibraryState(account = normalized, loading = true,
+                    savedLoginAvailable = retained != null, savedLoginServer = retained?.server.orEmpty(),
+                    savedLoginLabel = retained?.let { "${it.username} · ${it.server}" }.orEmpty())
+                refresh()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                if (generation == sessionGeneration) _library.update { it.copy(connecting = false, error = userMessage(error)) }
+            }
+        }
+    }
+
+    fun retrySavedLogin(server: String? = null) {
+        savedAccount?.let { saved ->
+            val target = server?.takeIf { it.isNotBlank() } ?: saved.server
+            connect(saved.copy(server = target), if (target == saved.server) LoginPersistence.RESTORE else LoginPersistence.SAVE)
+        }
+    }
+
+    fun refresh() {
+        val client = api ?: return
+        _library.update { it.copy(loading = true, error = null) }
+        viewModelScope.launch {
+            try {
+                coroutineScope {
+                    val playlists = async { client.playlists() }
+                    val albums = async { client.recentAlbums() }
+                    val favorites = async { client.favorites() }
+                    val next = Triple(playlists.await(), albums.await(), favorites.await())
+                    if (api === client) _library.update { it.copy(playlists = next.first, albums = next.second, favorites = next.third, loading = false) }
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                if (api === client) _library.update { it.copy(loading = false, error = userMessage(error)) }
+            }
+        }
+    }
+
+    fun search(query: String) {
+        searchJob?.cancel()
+        _library.update { it.copy(searchQuery = query, searching = query.isNotBlank(), searchResults = emptyList()) }
+        val client = api ?: return
+        if (query.isBlank()) return
+        searchJob = viewModelScope.launch {
+            delay(350)
+            try {
+                val result = client.search(query.trim())
+                if (api === client && _library.value.searchQuery == query) _library.update { it.copy(searchResults = result, searching = false) }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                if (api === client) _library.update { it.copy(searching = false, error = userMessage(error)) }
+            }
+        }
+    }
+
+    fun openPlaylist(playlist: MusicPlaylist) = openDetails(playlist, null)
+    fun openAlbum(album: MusicAlbum) = openDetails(null, album)
+
+    private fun openDetails(playlist: MusicPlaylist?, album: MusicAlbum?) {
+        detailJob?.cancel()
+        val client = api ?: return
+        _library.update { it.copy(selectedPlaylist = playlist, selectedAlbum = album, detailSongs = emptyList(), detailLoading = true, error = null) }
+        detailJob = viewModelScope.launch {
+            try {
+                val tracks = if (playlist != null) client.playlistSongs(playlist.id) else client.albumSongs(album!!.id)
+                if (api === client) _library.update { it.copy(detailSongs = tracks, detailLoading = false) }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                if (api === client) _library.update { it.copy(detailLoading = false, error = userMessage(error)) }
+            }
+        }
+    }
+
+    fun closeDetails() {
+        detailJob?.cancel()
+        _library.update { it.copy(selectedPlaylist = null, selectedAlbum = null, detailSongs = emptyList(), detailLoading = false) }
+    }
+
+    fun cover(id: String?): String? = api?.cover(id)
+    fun clearError() { _library.update { it.copy(error = null) } }
+
+    fun play(songs: List<Song>, start: Int = 0, shuffle: Boolean = false) {
+        if (songs.isEmpty()) return
+        val client = api ?: return
+        val request = ++playbackRequest
+        mixJob?.cancel()
+        mixJob = null
+        viewModelScope.launch {
+            try {
+                val player = controllerReady.await()
+                if (api !== client || request != playbackRequest) return@launch
+                playbackError = null
+                player.shuffleModeEnabled = shuffle
+                val items = songs.map { it.mediaItem(client) }
+                // Reset-position chooses the first shuffled window. Explicit index 0
+                // could start halfway through the shuffled order and skip tracks.
+                if (shuffle) player.setMediaItems(items)
+                else player.setMediaItems(items, start.coerceIn(songs.indices), 0)
+                player.prepare()
+                player.play()
+                updatePlayback()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { _playback.update { it.copy(error = userMessage(error)) } }
+        }
+    }
+
+    fun playMix() {
+        val client = api ?: return
+        val request = ++playbackRequest
+        mixJob?.cancel()
+        mixJob = viewModelScope.launch {
+            try {
+                val songs = client.randomSongs()
+                if (api === client && request == playbackRequest) {
+                    mixJob = null
+                    play(songs, shuffle = true)
+                }
+            }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { if (api === client) _library.update { it.copy(error = userMessage(error)) } }
+        }
+    }
+
+    fun togglePlay() {
+        controller?.let {
+            if (it.playWhenReady) it.pause() else {
+                playbackError = null
+                if (it.playbackState == Player.STATE_IDLE) it.prepare()
+                if (it.playbackState == Player.STATE_ENDED) it.seekToDefaultPosition(0)
+                it.play()
+            }
+        }
+    }
+    fun next() { controller?.let { if (it.hasNextMediaItem()) it.seekToNextMediaItem() } }
+    fun previous() { controller?.seekToPrevious() }
+    fun seekTo(position: Long) { controller?.seekTo(position.coerceAtLeast(0)); updatePlayback() }
+    fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }
+    fun cycleRepeat() {
+        controller?.let { it.repeatMode = when (it.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        } }
+    }
+    fun playQueueIndex(index: Int) { controller?.let { if (index in 0 until it.mediaItemCount) { it.seekToDefaultPosition(index); it.play() } } }
+
+    fun toggleStar(song: Song) {
+        val client = api ?: return
+        val newValue = _library.value.favorites.none { it.id == song.id }
+        viewModelScope.launch {
+            try {
+                client.setStar(song, newValue)
+                val favorites = client.favorites()
+                if (api === client) _library.update { it.copy(favorites = favorites) }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { if (api === client) _library.update { it.copy(error = userMessage(error)) } }
+        }
+    }
+
+    /** Called only by the resumed UI; it is not responsible for queue advancement. */
+    fun tickPosition() { updatePlayback(includeQueue = false) }
+
+    private fun updatePlayback(includeQueue: Boolean = true) {
+        val player = controller ?: return
+        val queue = if (includeQueue) (0 until player.mediaItemCount).map { player.getMediaItemAt(it).song() } else _playback.value.queue
+        val current = player.currentMediaItem?.song()
+        _playback.value = PlaybackState(current, player.isPlaying, player.playbackState == Player.STATE_BUFFERING,
+            player.currentPosition.coerceAtLeast(0), player.duration.takeIf { it != androidx.media3.common.C.TIME_UNSET && it > 0 } ?: ((current?.duration ?: 0) * 1000L),
+            player.shuffleModeEnabled, player.repeatMode, player.currentMediaItemIndex.coerceAtLeast(0), queue, playbackError,
+            wantsPlayback = player.playWhenReady)
+    }
+
+    fun logout() {
+        sessionGeneration++
+        playbackRequest++
+        api = null
+        connectJob?.cancel(); mixJob?.cancel(); searchJob?.cancel(); detailJob?.cancel()
+        controller?.run { stop(); clearMediaItems() }
+        playbackError = null
+        _library.value = LibraryState(connecting = true)
+        _playback.value = PlaybackState()
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { vaultLock.withLock { vault.clear() } }
+                savedAccount = null
+                _library.value = LibraryState()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) {
+                _library.value = LibraryState(savedLoginAvailable = savedAccount != null,
+                    savedLoginLabel = savedAccount?.let { "${it.username} · ${it.server}" }.orEmpty(),
+                    savedLoginServer = savedAccount?.server.orEmpty(),
+                    error = "Playback stopped, but the saved login could not be revoked. Try removing it again.")
+            }
+        }
+    }
+
+    override fun onCleared() {
+        controller?.removeListener(listener)
+        MediaController.releaseFuture(controllerFuture)
+        super.onCleared()
+    }
+
+    private fun Song.mediaItem(client: NavidromeApi): MediaItem = MediaItem.Builder()
+        .setMediaId(id).setUri(client.stream(this))
+        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
+            .setArtworkUri(client.cover(coverArt)?.let(Uri::parse))
+            .setExtras(Bundle().apply { putInt("duration_seconds", duration); putString("cover_id", coverArt) }).build())
+        .build()
+
+    private fun MediaItem.song(): Song = Song(mediaId, mediaMetadata.title?.toString().orEmpty(),
+        mediaMetadata.artist?.toString().orEmpty(), mediaMetadata.albumTitle?.toString().orEmpty(),
+        mediaMetadata.extras?.getString("cover_id"), mediaMetadata.extras?.getInt("duration_seconds") ?: 0)
+
+    private fun userMessage(error: Exception): String = when (error) {
+        is NavidromeException, is IllegalArgumentException -> error.message ?: "Could not complete the request."
+        is IOException -> "Cannot reach your music server. Check Wi-Fi or Tailscale, then try again."
+        else -> "Could not complete the request. Please try again."
+    }
+}

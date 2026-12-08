@@ -1,0 +1,79 @@
+# Navify iterations
+
+## v0.1.0 — Native streaming foundation
+
+- Secure server login using the Subsonic-compatible Navidrome API.
+- Playlists, playlist details, search, favorites and album browsing.
+- Native queue, play/pause, previous/next, shuffle and repeat.
+- Foreground media service, audio focus and headphone-disconnect handling.
+- Media notification and lock-screen controls independent of the app screen.
+- Dark, Spotify-inspired interface with cover art and a persistent mini-player.
+- Mock-server protocol tests, APK assembly and physical-phone acceptance checklist.
+
+Historical verification: **20 JVM tests and 2 native emulator tests passed** for
+v0.1.0. The emulator exercised sequential and shuffle advancement with the test
+activity stopped and display off. Physical-phone acceptance remains pending.
+
+## v0.1.1 — Connection presets and optional saved login
+
+- Restore Home Wi-Fi/Tailscale buttons that autofill one editable server field.
+- Read optional preset URLs from ignored `.env` through Gradle; keep tracked
+  `.env.example` generic. Missing presets leave buttons disabled, not preconfigured
+  with personal addresses. APK-embedded addresses are extractable, never secrets.
+- Default Save login to off; persist opted-in accounts encrypted with Keystore.
+- Clear stale saved login after a successful session-only login.
+- Reconnect a saved login to its chosen endpoint on launch.
+- Manual saved-route retry buttons with fresh consent for a changed HTTP endpoint.
+- Document the self-hosted flow: permitted music, external Downtify workflow,
+  Sisyphus storage, Navidrome library, Navify listening and private Tailscale access.
+
+**Verification:** 25 JVM tests and 6 API-36 emulator tests passed for v0.1.1.
+The emulator covers display-off native queues, Compose presets/optional saving,
+HTTP-consent reset and Keystore round-trip/revocation. Real-phone login, locked-screen
+advancement, opt-in persistence and intended network routes still need acceptance.
+Source push and APK publication are separate delivery steps, not implied by this
+roadmap or by a successful build.
+
+Out of scope: automatic dual-endpoint failover, live migration of an active queue,
+built-in downloading/Downtify integration, or changes to the real server/library.
+
+## Later iterations — not yet implemented
+
+- Offline downloads and cache management.
+- Queue/session restoration after process death or phone restart.
+- Playlist editing and more detailed library filters.
+- Android Auto, widgets and additional personalization.
+- Signed release/update workflow and additional device testing.
+- Consider network handover and queue migration separately, with explicit
+  authenticated-stream and playback-continuity tests.
+
+## Development record
+
+- 2026-12-08: Created the Android scaffold in the temporary workspace.
+- 2026-12-08: User named the project **Navify** and selected their CODE folder.
+  Moved source to `T:\CODE\Navify`, initialized a local Git repository, and moved
+  the isolated toolchain to `T:\NavifyBuildTools`.
+- Corrected the new Android CLI package syntax, disabled CLI metrics for setup
+  commands, and verified required platform/build-tool files after installation.
+- Implemented the initial Compose UI, Keystore account vault, Subsonic API and
+  Media3 foreground playback service. Initial APK and test APK assembled; 14 JVM
+  tests passed before review fixes.
+- Parallel reviews identified and prompted fixes for request cancellation,
+  noncanonical HTTP consent, saved-login retry, fail-closed logout, stale mix
+  responses, buffering pause intent, foreground service task removal, settings
+  scrolling and playback-mode accessibility.
+- Added an isolated debug-only playback test activity so native queue tests never
+  initialize the production account/view-model or contact a real music server.
+- v0.1.0: 20 JVM tests passed after the review fixes, including cancellation, normalized
+  HTTP consent and fail-closed credential revocation regressions.
+- v0.1.0: Two native API-36 emulator tests passed with the activity stopped and display off:
+  sequential queue advancement and complete shuffled queue traversal. Evidence
+  includes the app/test APK hashes in `test-evidence/native-test-result.json`.
+- Login activity launches with expected controls in the UI hierarchy. The ATD
+  screenshot is black; no visual-rendering/real-phone acceptance claim is made.
+- Added versioned APK/source/checksum packaging and an explicit, temporary
+  Tailscale-only APK delivery helper. Physical-phone testing remains the next gate.
+- v0.1.1: restored single-field preset buttons using ignored local configuration,
+  added explicit session-only/saved/restored persistence modes, updated the login
+  quote, and verified 25 JVM plus 6 native tests. User selected a GitHub Release
+  for APK delivery, with awareness that preset addresses are extractable.

@@ -1,0 +1,254 @@
+<style>
+  #navify-connections-preview { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  #navify-connections-preview * { box-sizing: border-box; }
+  #navify-connections-preview [hidden] { display: none !important; }
+  #navify-connections-preview .nf-stage { padding: 56px 12px 24px; }
+  #navify-connections-preview .nf-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 18px; max-width: 480px; color: light-dark(#334451, #c8d5df); font-size: 12px; }
+  #navify-connections-preview .nf-demo label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #navify-connections-preview .nf-demo select, #navify-connections-preview .nf-demo button { font: inherit; color: inherit; background: light-dark(#f4f6f8, #202a33); border: 1px solid light-dark(#d5dde4, #3b4954); border-radius: 9px; padding: 9px 10px; }
+  #navify-connections-preview .nf-phone { --nf-bg: #0b0f12; --nf-panel: #151e22; --nf-field: #11181d; --nf-text: #f1f7f5; --nf-muted: #a8b8bc; --nf-dim: #74888e; --nf-border: #2d3b40; --nf-mint: #2be3a7; --nf-soft: #16392f; color-scheme: dark; width: 100%; max-width: 400px; min-height: 704px; margin: auto; display: flex; flex-direction: column; background: var(--nf-bg); color: var(--nf-text); border: 1px solid #334348; border-radius: 27px; box-shadow: 0 16px 48px #00000024; overflow-wrap: anywhere; }
+  #navify-connections-preview .nf-status { display: flex; justify-content: space-between; align-items: center; padding: 17px 24px 10px; font-size: 12px; font-weight: 500; }
+  #navify-connections-preview .nf-status-icons { display: flex; align-items: center; gap: 6px; }
+  #navify-connections-preview .nf-status-icons svg { width: 14px; height: 14px; }
+  #navify-connections-preview .nf-appbar { display: flex; align-items: center; gap: 10px; padding: 8px 22px 18px; }
+  #navify-connections-preview .nf-logo { width: 33px; height: 33px; border-radius: 11px; background: var(--nf-mint); color: var(--nf-bg); display: grid; place-items: center; }
+  #navify-connections-preview .nf-logo svg { width: 21px; height: 21px; }
+  #navify-connections-preview .nf-wordmark { font-size: 20px; font-weight: 500; letter-spacing: -.5px; }
+  #navify-connections-preview .nf-preview-tag { margin-left: auto; font-size: 10px; letter-spacing: 1.4px; color: var(--nf-muted); }
+  #navify-connections-preview .nf-content { padding: 0 22px 24px; }
+  #navify-connections-preview .nf-eyebrow { color: var(--nf-mint); font-size: 10px; letter-spacing: 1.8px; font-weight: 500; margin-bottom: 7px; }
+  #navify-connections-preview h2 { color: var(--nf-text); font-size: 27px; font-weight: 500; line-height: 1.12; letter-spacing: -.8px; margin: 0; }
+  #navify-connections-preview .nf-subtitle { color: var(--nf-muted); font-size: 13px; line-height: 1.5; margin: 10px 0 19px; }
+  #navify-connections-preview .nf-route-summary { display: flex; align-items: center; gap: 8px; color: var(--nf-muted); font-size: 12px; margin: 0 0 17px; }
+  #navify-connections-preview .nf-route-summary svg { width: 16px; height: 16px; color: var(--nf-mint); flex: 0 0 auto; }
+  #navify-connections-preview .nf-route-tabs { display: flex; gap: 8px; margin-bottom: 17px; }
+  #navify-connections-preview .nf-route-tab { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--nf-border); border-radius: 12px; background: transparent; color: var(--nf-muted); font: 500 13px system-ui, sans-serif; }
+  #navify-connections-preview .nf-route-tab svg { width: 16px; height: 16px; }
+  #navify-connections-preview .nf-route-tab[aria-pressed="true"] { background: var(--nf-soft); color: var(--nf-mint); border-color: var(--nf-mint); }
+  #navify-connections-preview .nf-field { display: block; margin-bottom: 14px; min-width: 0; }
+  #navify-connections-preview .nf-label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; margin-bottom: 7px; }
+  #navify-connections-preview .nf-label svg { width: 14px; height: 14px; color: var(--nf-muted); }
+  #navify-connections-preview .nf-optional { margin-left: auto; font-weight: 400; color: var(--nf-dim); font-size: 11px; }
+  #navify-connections-preview .nf-field input { width: 100%; min-width: 0; padding: 13px 12px; border-radius: 11px; border: 1px solid var(--nf-border); background: var(--nf-field); color: var(--nf-text); font-family: inherit; font-size: 14px; }
+  #navify-connections-preview .nf-field input::placeholder { color: #83969d; opacity: 1; }
+  #navify-connections-preview .nf-hint { color: var(--nf-muted); font-size: 11px; line-height: 1.5; margin-top: 6px; }
+  #navify-connections-preview .nf-account-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 18px; }
+  #navify-connections-preview .nf-options { border-top: 1px solid var(--nf-border); border-bottom: 1px solid var(--nf-border); margin-top: 2px; padding: 4px 0; }
+  #navify-connections-preview .nf-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 9px 0; }
+  #navify-connections-preview .nf-switch-copy { flex: 1; font-size: 13px; font-weight: 500; }
+  #navify-connections-preview .nf-switch-copy small { display: block; font-size: 11px; font-weight: 400; color: var(--nf-muted); line-height: 1.4; margin-top: 4px; }
+  #navify-connections-preview .nf-switch-row input { appearance: none; -webkit-appearance: none; width: 42px; height: 25px; border-radius: 20px; border: 1px solid #526369; background: #303c41; position: relative; flex: 0 0 auto; margin: 0; }
+  #navify-connections-preview .nf-switch-row input::after { content: ""; position: absolute; width: 17px; height: 17px; border-radius: 50%; background: #cbd6d5; left: 3px; top: 3px; transition: transform .16s; }
+  #navify-connections-preview .nf-switch-row input:checked { background: var(--nf-mint); border-color: var(--nf-mint); }
+  #navify-connections-preview .nf-switch-row input:checked::after { transform: translateX(17px); background: var(--nf-bg); }
+  #navify-connections-preview .nf-switch-row input:disabled { opacity: .4; }
+  #navify-connections-preview .nf-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 49px; border: 0; border-radius: 13px; background: var(--nf-mint); color: var(--nf-bg); font: 500 14px system-ui, sans-serif; margin-top: 19px; }
+  #navify-connections-preview .nf-primary svg { width: 17px; height: 17px; }
+  #navify-connections-preview .nf-footnote { display: flex; align-items: flex-start; gap: 7px; color: var(--nf-muted); font-size: 11px; line-height: 1.5; margin: 12px 0 0; }
+  #navify-connections-preview .nf-footnote svg { width: 13px; height: 13px; flex: 0 0 auto; margin-top: 2px; }
+  #navify-connections-preview .nf-home { display: flex; flex-direction: column; flex: 1; }
+  #navify-connections-preview .nf-welcome { margin: 0 22px 19px; }
+  #navify-connections-preview .nf-profile { margin: 0 22px; padding: 18px; border-radius: 18px; background: var(--nf-panel); border: 1px solid var(--nf-border); }
+  #navify-connections-preview .nf-profile-top { display: flex; align-items: center; gap: 12px; }
+  #navify-connections-preview .nf-server-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--nf-soft); color: var(--nf-mint); flex: 0 0 auto; }
+  #navify-connections-preview .nf-server-icon svg { width: 21px; height: 21px; }
+  #navify-connections-preview .nf-server-title { font-size: 17px; font-weight: 500; }
+  #navify-connections-preview .nf-profile-sub { color: var(--nf-muted); font-size: 11px; margin-top: 4px; }
+  #navify-connections-preview .nf-auto { margin-left: auto; border-radius: 7px; padding: 5px 7px; background: var(--nf-soft); color: var(--nf-mint); font-size: 10px; font-weight: 500; }
+  #navify-connections-preview .nf-connected { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; margin: 19px 0 14px; }
+  #navify-connections-preview .nf-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--nf-mint); flex: 0 0 auto; }
+  #navify-connections-preview .nf-connected.offline .nf-dot { background: #e9b66b; }
+  #navify-connections-preview .nf-route { display: flex; align-items: center; gap: 9px; color: var(--nf-muted); font-size: 12px; padding: 10px 0; border-top: 1px solid var(--nf-border); }
+  #navify-connections-preview .nf-route svg { width: 15px; height: 15px; flex: 0 0 auto; }
+  #navify-connections-preview .nf-route span:last-child { margin-left: auto; font-size: 11px; }
+  #navify-connections-preview .nf-route.is-active { color: var(--nf-mint); }
+  #navify-connections-preview .nf-profile-note { color: var(--nf-muted); font-size: 11px; line-height: 1.5; margin: 13px 0 2px; }
+  #navify-connections-preview .nf-edit { margin-top: 13px; padding: 10px 0 0; border: 0; border-top: 1px solid var(--nf-border); background: none; color: var(--nf-text); display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-family: inherit; font-size: 12px; }
+  #navify-connections-preview .nf-edit svg { width: 15px; height: 15px; }
+  #navify-connections-preview .nf-library { padding: 23px 22px 24px; }
+  #navify-connections-preview .nf-section-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 17px; font-weight: 500; }
+  #navify-connections-preview .nf-section-label small { font-size: 11px; color: var(--nf-muted); font-weight: 400; }
+  #navify-connections-preview .nf-playlists { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  #navify-connections-preview .nf-art { min-height: 112px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(140deg, #255a4a, #243c59); }
+  #navify-connections-preview .nf-art.second { background: linear-gradient(140deg, #483356, #273d53); }
+  #navify-connections-preview .nf-art svg { width: 40px; height: 40px; color: #cae5dc; opacity: .6; }
+  #navify-connections-preview .nf-playlist-name { font-size: 13px; font-weight: 500; margin-top: 8px; }
+  #navify-connections-preview .nf-playlist-meta { font-size: 11px; color: var(--nf-muted); margin-top: 3px; }
+  #navify-connections-preview .nf-bottom { display: flex; justify-content: space-around; gap: 8px; margin-top: auto; border-top: 1px solid var(--nf-border); padding: 15px 18px 22px; }
+  #navify-connections-preview .nf-nav-item { display: flex; align-items: center; flex-direction: column; gap: 5px; font-size: 10px; color: var(--nf-muted); }
+  #navify-connections-preview .nf-nav-item svg { width: 20px; height: 20px; }
+  #navify-connections-preview .nf-nav-item.active { color: var(--nf-mint); }
+  #navify-connections-preview .nf-away-message { margin: 0 22px 18px; color: var(--nf-muted); font-size: 12px; line-height: 1.5; }
+  @media (max-width: 380px) { #navify-connections-preview .nf-stage { padding-left: 0; padding-right: 0; } #navify-connections-preview .nf-content { padding-left: 18px; padding-right: 18px; } #navify-connections-preview .nf-preview-tag { font-size: 9px; } }
+  @media (pointer: coarse) { #navify-connections-preview .nf-field input { font-size: 16px; } #navify-connections-preview .nf-demo button, #navify-connections-preview .nf-demo select, #navify-connections-preview .nf-edit { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { #navify-connections-preview .nf-switch-row input::after { transition: none; } }
+</style>
+
+<div id="navify-connections-preview">
+  <div class="nf-stage viz-dotted-background">
+    <div class="nf-demo" aria-label="Mockup controls">
+      <label for="nf-network">Preview network
+        <select id="nf-network">
+          <option value="home">Home Wi-Fi + Tailscale</option>
+          <option value="away">Away · Tailscale only</option>
+          <option value="offline">Offline</option>
+        </select>
+      </label>
+      <button type="button" id="nf-reopen">Reopen app</button>
+    </div>
+
+    <div class="nf-phone" aria-label="Navify connection design preview">
+      <div class="nf-status"><span>9:41</span><span class="nf-status-icons"><i data-lucide="wifi" aria-hidden="true"></i><i data-lucide="battery-full" aria-hidden="true"></i></span></div>
+      <header class="nf-appbar"><span class="nf-logo"><i data-lucide="audio-lines" aria-hidden="true"></i></span><span class="nf-wordmark">Navify</span><span class="nf-preview-tag">DESIGN PREVIEW</span></header>
+
+      <section id="nf-setup" class="nf-content" aria-label="Connection setup">
+        <div class="nf-eyebrow">YOUR NAVIDROME, NATIVE</div>
+        <h2>Your server.<br>Your soundtrack.</h2>
+        <p class="nf-subtitle">“Look within. Within is the fountain of good.”<br><span class="nf-hint">— Marcus Aurelius · Meditations 7.59</span></p>
+
+        <div class="nf-route-tabs" role="group" aria-label="Autofill server address">
+          <button id="nf-tab-tailscale" class="nf-route-tab cursor-interaction" type="button" aria-pressed="false"><i data-lucide="shield-check" aria-hidden="true"></i>Tailscale</button>
+          <button id="nf-tab-wifi" class="nf-route-tab cursor-interaction" type="button" aria-pressed="false"><i data-lucide="wifi" aria-hidden="true"></i>Home Wi-Fi</button>
+        </div>
+        <label class="nf-field" for="nf-server">
+          <span class="nf-label">Navidrome server</span>
+          <input id="nf-server" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.0.100:4533">
+          <span class="nf-hint" id="nf-preset-hint" aria-live="polite">Tap a button to fill the address · example IPs in this preview</span>
+        </label>
+        <div class="nf-account-row">
+          <label class="nf-field" for="nf-user"><span class="nf-label">Username</span><input id="nf-user" type="text" autocomplete="off" placeholder="Navidrome user"></label>
+          <label class="nf-field" for="nf-pass"><span class="nf-label">Password</span><input id="nf-pass" type="password" autocomplete="off" placeholder="Your password"></label>
+        </div>
+
+        <div class="nf-options">
+          <label class="nf-switch-row" for="nf-remember"><span class="nf-switch-copy">Save login on this phone<small>Encrypted with Android Keystore</small></span><input id="nf-remember" type="checkbox" role="switch" checked></label>
+          <label class="nf-switch-row" for="nf-auto"><span class="nf-switch-copy">Connect automatically<small id="nf-auto-hint">Open Navify and go straight to your music</small></span><input id="nf-auto" type="checkbox" role="switch" checked></label>
+        </div>
+        <button class="nf-primary" type="button" id="nf-connect"><span id="nf-connect-label">Connect to my music</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+        <p class="nf-footnote"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span id="nf-save-note">Saved login is encrypted on this phone. No account with Navify, ads, or tracking.</span></p>
+      </section>
+
+      <section id="nf-home" class="nf-home" aria-label="Saved connection and music home" hidden>
+        <div class="nf-welcome"><div class="nf-eyebrow">YOUR MUSIC, ALREADY CONNECTED</div><h2>Welcome back.</h2></div>
+        <div class="nf-profile">
+          <div class="nf-profile-top"><span class="nf-server-icon"><i data-lucide="server" aria-hidden="true"></i></span><div><div class="nf-server-title">Sisyphus</div><div class="nf-profile-sub">One account · two saved routes</div></div><span class="nf-auto" id="nf-auto-badge">AUTO</span></div>
+          <div class="nf-connected" id="nf-connected" aria-live="polite"><span class="nf-dot"></span><span id="nf-status-copy">Connected through Home Wi-Fi</span></div>
+          <div class="nf-route is-active" id="nf-lan-route"><i data-lucide="wifi" aria-hidden="true"></i><span>Home Wi-Fi</span><span id="nf-lan-state">In use</span></div>
+          <div class="nf-route" id="nf-tail-route"><i data-lucide="shield-check" aria-hidden="true"></i><span>Tailscale</span><span id="nf-tail-state">Ready as fallback</span></div>
+          <p class="nf-profile-note" id="nf-profile-note">Your saved login works for either route. No IP entry or password prompt on each launch.</p>
+          <button type="button" class="nf-edit" id="nf-edit"><span>Manage saved connection</span><i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
+        </div>
+        <p class="nf-away-message" id="nf-offline-note" hidden>Your login is still saved. Reconnect Wi-Fi or Tailscale—there’s no need to sign in again.</p>
+        <div class="nf-library">
+          <div class="nf-section-label">Your playlists<small>From Navidrome</small></div>
+          <div class="nf-playlists">
+            <div><div class="nf-art"><i data-lucide="audio-lines" aria-hidden="true"></i></div><div class="nf-playlist-name">Dopamine</div><div class="nf-playlist-meta">37 songs</div></div>
+            <div><div class="nf-art second"><i data-lucide="music-2" aria-hidden="true"></i></div><div class="nf-playlist-name">On Repeat</div><div class="nf-playlist-meta">30 songs</div></div>
+          </div>
+        </div>
+        <div class="nf-bottom" aria-label="App navigation preview"><span class="nf-nav-item active"><i data-lucide="house" aria-hidden="true"></i>Home</span><span class="nf-nav-item"><i data-lucide="search" aria-hidden="true"></i>Search</span><span class="nf-nav-item"><i data-lucide="library" aria-hidden="true"></i>Library</span></div>
+      </section>
+
+      <section id="nf-saved" class="nf-content" aria-label="Saved login with manual connection" hidden>
+        <div class="nf-eyebrow">SAVED ON THIS PHONE</div><h2>Your music is<br>one tap away.</h2>
+        <p class="nf-subtitle">Sisyphus · saved login<br>Automatic sign-in is turned off.</p>
+        <button class="nf-primary" type="button" id="nf-saved-connect">Connect with saved login<i data-lucide="arrow-right" aria-hidden="true"></i></button>
+        <button class="nf-edit" type="button" id="nf-saved-edit">Manage connection<i data-lucide="sliders-horizontal" aria-hidden="true"></i></button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('navify-connections-preview');
+  const get = id => root.querySelector('#' + id);
+  const state = { remember: true, auto: true, network: 'home', view: 'setup', configured: false, routeTab: 'custom' };
+  const presets = { wifi: 'http://192.168.0.100:4533', tailscale: 'http://100.64.0.10:4533' };
+  const views = ['setup', 'home', 'saved'];
+  const networks = ['home', 'away', 'offline'];
+  function restore(snapshot) {
+    if (!snapshot || snapshot.modelContent?.mockup !== 'navify-saved-connections') return;
+    const saved = snapshot.modelContent;
+    if (typeof saved.remember === 'boolean') state.remember = saved.remember;
+    if (typeof saved.auto === 'boolean') state.auto = saved.auto && state.remember;
+    if (networks.includes(snapshot.privateContent?.network)) state.network = snapshot.privateContent.network;
+    if (views.includes(snapshot.privateContent?.view)) state.view = snapshot.privateContent.view;
+    if (['wifi', 'tailscale', 'custom'].includes(snapshot.privateContent?.routeTab)) state.routeTab = snapshot.privateContent.routeTab;
+    state.configured = snapshot.privateContent?.configured === true;
+  }
+  function persist() {
+    if (!window.openai?.setWidgetState) return;
+    window.openai.setWidgetState({
+      modelContent: { mockup: 'navify-saved-connections', remember: state.remember, auto: state.auto, routePreference: 'trusted-home-first-with-tailscale-fallback' },
+      privateContent: { view: state.view, network: state.network, configured: state.configured, routeTab: state.routeTab }
+    }).catch(() => {});
+  }
+  function render() {
+    for (const tab of ['wifi', 'tailscale']) {
+      get('nf-tab-' + tab).setAttribute('aria-pressed', String(get('nf-server').value === presets[tab]));
+    }
+    for (const view of views) get('nf-' + view).hidden = state.view !== view;
+    get('nf-remember').checked = state.remember;
+    get('nf-auto').checked = state.auto;
+    get('nf-auto').disabled = !state.remember;
+    get('nf-auto-hint').textContent = state.remember ? 'Open Navify and go straight to your music' : 'Requires a saved login; otherwise ask next launch';
+    get('nf-connect-label').textContent = 'Connect to my music';
+    get('nf-save-note').textContent = state.remember
+      ? 'Saved login is encrypted on this phone. No account with Navify, ads, or tracking.'
+      : 'Your login will not be saved. You will sign in again after this session ends.';
+    get('nf-network').value = state.network;
+    get('nf-auto-badge').textContent = !state.remember ? 'SESSION' : state.auto ? 'AUTO' : 'SAVED';
+    const home = state.network === 'home';
+    const away = state.network === 'away';
+    const offline = state.network === 'offline';
+    get('nf-lan-route').classList.toggle('is-active', home);
+    get('nf-tail-route').classList.toggle('is-active', away);
+    get('nf-connected').classList.toggle('offline', offline);
+    get('nf-status-copy').textContent = home ? 'Connected through Home Wi-Fi' : away ? 'Connected through Tailscale' : 'Waiting for a network';
+    get('nf-lan-state').textContent = home ? 'In use' : away ? 'Not on home network' : 'Unavailable';
+    get('nf-tail-state').textContent = away ? 'In use' : home ? 'Ready as fallback' : 'Not connected';
+    get('nf-profile-note').textContent = state.remember
+      ? 'Your saved login works for either route. No IP entry or password prompt on each launch.'
+      : 'Connected for this session only. You will be asked for your password when you reopen Navify.';
+    get('nf-offline-note').hidden = !offline;
+    get('nf-offline-note').textContent = state.remember
+      ? 'Your login is still saved. Reconnect Wi-Fi or Tailscale—there’s no need to sign in again.'
+      : 'Reconnect Wi-Fi or Tailscale to continue this session.';
+  }
+  for (const tab of ['wifi', 'tailscale']) {
+    get('nf-tab-' + tab).addEventListener('click', () => {
+      state.routeTab = tab;
+      get('nf-server').value = presets[tab];
+      get('nf-preset-hint').textContent = (tab === 'wifi' ? 'Home Wi-Fi' : 'Tailscale') + ' address filled · example IP for preview';
+      render(); persist();
+    });
+  }
+  get('nf-server').addEventListener('input', () => { state.routeTab = 'custom'; render(); });
+  get('nf-remember').addEventListener('change', event => {
+    state.remember = event.target.checked;
+    if (!state.remember) state.auto = false;
+    render(); persist();
+  });
+  get('nf-auto').addEventListener('change', event => { state.auto = event.target.checked && state.remember; render(); persist(); });
+  get('nf-network').addEventListener('change', event => { state.network = event.target.value; render(); persist(); });
+  get('nf-connect').addEventListener('click', () => { get('nf-pass').value = ''; state.configured = true; state.view = 'home'; render(); persist(); });
+  get('nf-saved-connect').addEventListener('click', () => { state.view = 'home'; render(); persist(); });
+  for (const id of ['nf-edit', 'nf-saved-edit']) get(id).addEventListener('click', () => { state.view = 'setup'; render(); persist(); });
+  get('nf-reopen').addEventListener('click', () => {
+    get('nf-pass').value = '';
+    state.view = !state.configured || !state.remember ? 'setup' : state.auto ? 'home' : 'saved';
+    render(); persist();
+  });
+  restore(window.openai?.widgetState);
+  render();
+  window.addEventListener('openai:set_globals', event => {
+    const snapshot = event.detail?.globals?.widgetState;
+    if (snapshot) { restore(snapshot); render(); }
+  });
+  if (globalThis.Tweak) {
+    const tweak = new Tweak({ container: root, onChange: () => { state.auto = state.auto && state.remember; render(); } });
+    tweak.addSelect(state, 'network', { label: 'Preview network', options: [{ label: 'Home Wi-Fi + Tailscale', value: 'home' }, { label: 'Tailscale only', value: 'away' }, { label: 'Offline', value: 'offline' }] });
+  }
+})();
+</script>

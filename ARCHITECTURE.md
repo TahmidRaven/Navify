@@ -1,0 +1,109 @@
+# Navify architecture
+
+## System boundary
+
+Navify is the listening client, not the music acquisition or storage service:
+
+```text
+Permitted music -> external Downtify workflow -> Sisyphus audio storage
+                                                |
+                                           Navidrome library
+                                                |
+                                     LAN or private Tailscale access
+                                                |
+                                           Navify Android
+```
+
+Sisyphus is the creator's own storage server. Navidrome indexes and streams its
+music library. Downtify is a user-described external upstream tool, with no
+Navify dependency or API integration. Tailscale is an independently managed VPN,
+not an app-controlled service. Other compatible Navidrome libraries work too.
+
+## Ownership
+
+```text
+Compose screens -> MusicViewModel -> NavidromeApi -> user's Navidrome
+                       |
+                  MediaController
+                       |
+                PlaybackService (MediaSessionService)
+                       |
+                 Media3 ExoPlayer -> complete native queue
+```
+
+The activity owns neither the player nor automatic track changes. It attaches a
+controller to the service and submits the whole queue. ExoPlayer owns media
+loading, timing and next-track transitions even when the Compose UI is stopped.
+The UI's progress ticker runs only while its lifecycle is resumed; disabling the
+ticker must never stop playback or advancement.
+
+## Modules
+
+- `Models.kt`: immutable library and player state; no Android lifecycle logic.
+- `NavidromeApi.kt`: Subsonic-compatible read API plus user-initiated favorites.
+  HTTP/auth/query construction is testable with MockWebServer, not the real server.
+  Requests use the protocol's salted MD5 token, never a password query parameter.
+- `AccountVault.kt`: AES-GCM authenticated encryption backed by Android Keystore.
+  Ciphertext stays in private preferences. Logout clears the saved account.
+- `PlaybackService.kt`: foreground media service, ExoPlayer, audio focus, network
+  wake mode, headphone-disconnect handling, trusted media controller connections,
+  media notification and lock-screen integration. It does not own UI state.
+- `MusicViewModel.kt`: loads library data, manages the app's media controller,
+  translates failures into safe messages, and exposes state flows to Compose.
+- `NavifyUi.kt`: login, library, search, details, now playing, queue and connection
+  settings. Password input is intentionally absent from saved-state bundles.
+
+Kotlin and coroutines implement state and asynchronous work; Jetpack Compose
+renders the interface, Media3 owns playback, OkHttp carries protocol requests and
+Coil loads artwork.
+
+## v0.1.1 connection and account contract
+
+- Gradle reads optional `NAVIFY_HOME_URL` and `NAVIFY_TAILSCALE_URL` from ignored
+  `.env`; `.env.example` contains only generic examples. Missing values produce
+  empty presets and disabled preset buttons, not hardcoded personal addresses.
+- Home Wi-Fi/Tailscale selection copies a preset into one editable endpoint field.
+  A preset is a convenience, not a second player, VPN manager or hidden routing policy.
+- Save login defaults off. An unsaved account is session-only. After successful
+  session-only authentication, remove stale persisted credentials; failed login
+  must not be represented as a successful account replacement.
+- Opt-in persistence encrypts the account and chosen endpoint using Keystore.
+   Launch reconnects to that saved endpoint; manual route retry can select another
+   configured preset. Neither behavior implies automatic fallback to the other endpoint.
+- Automatic dual-endpoint failover and live queue migration are out of scope.
+  In particular, editing a login URL must not be described as transparently
+  rewriting every already-queued authenticated stream URI.
+
+v0.1.1 passed 25 JVM and 6 owned-emulator tests. Saved-route retry and ViewModel
+cancellation/logout races were reviewed, not covered by dedicated end-to-end tests.
+
+## Network and privacy
+
+- No Spotify client API, analytics, advertising SDK or crash-upload service.
+- The user supplies their server/account. Optional LAN/Tailscale presets are
+  extractable from a compiled personal APK, not authentication material or secrets.
+- HTTPS uses standard certificate validation. HTTP requires an explicit trusted
+  LAN/VPN acknowledgement and is not represented as encrypted by the app.
+- The media service suppresses Media3 logs because stream URLs include reusable
+  authentication tokens. App-visible playback errors contain error codes, not URLs.
+- Backup/cloud/device-transfer exclusions protect the local account store.
+- This iteration does not add reverse proxies, change server accounts, edit
+  playlists, expose ports or modify the real music files.
+
+## Verification boundaries
+
+- JVM tests exercise protocol parsing, authentication and URL construction.
+- `tools/check_architecture.py` checks structural service/security requirements.
+- The instrumented native test generates silent audio locally and requires two
+  automatic transitions while the isolated activity is stopped and emulator
+  display is off, in sequential and shuffle modes.
+- A physical screen-lock test remains necessary for OEM battery behavior,
+  Bluetooth/notifications and the user's real Tailscale/network configuration.
+- Historical v0.1.0 results were 20 passing JVM tests and 2 passing emulator tests;
+  they must not be reused as evidence for changed v0.1.1 code or APKs.
+
+## Known limits
+
+Streaming only; no offline downloads, durable queue restoration, Android Auto or
+playlist editing yet. A native foreground service is not a promise to override
+every Android battery policy or keep a separately installed VPN alive.

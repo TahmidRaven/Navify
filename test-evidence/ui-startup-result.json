@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0 (historical startup check; current UI tests are in native-test-result.json)",
+  "device": "Navify_Test_API36",
+  "activity": "dev.sisyphus.navify.MainActivity",
+  "launch": "successful",
+  "verified_controls": [
+    "Navify branding",
+    "Tailscale and Home Wi-Fi presets",
+    "Navidrome server field",
+    "Username field",
+    "Password field",
+    "HTTP trusted-network consent",
+    "Connect to my music button"
+  ],
+  "verification": "Android UI hierarchy, with no real account entered",
+  "visual_rendering": "Unverified: automated-test-device screenshot was black",
+  "physical_phone_tested": false
+}
