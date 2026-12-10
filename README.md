@@ -3,8 +3,8 @@
 **Your server. Your soundtrack.** A native Android music client for your
 self-hosted [Navidrome](https://www.navidrome.org/) library—not a browser player.
 
-**[Download v0.4.0 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.4.0/Navify-0.4.0-debug.apk)**
-· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.4.0)
+**[Download v0.5.0 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.5.0/Navify-0.5.0-debug.apk)**
+· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.0)
 · [All releases](https://github.com/TahmidRaven/Navify/releases)
 
 Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
@@ -20,10 +20,37 @@ Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
 The personal APK includes convenience server-address presets, **not a username or
 password**. You still need your own authorized account and network access.
 
-<img src="docs/images/0.4.0/now-playing.png" alt="Navify's native Now Playing popup with queue and Download on one row" width="280">
+<img src="design/lyrics/lyrics-native-20261210-124019.png" alt="Navify's native synced lyrics view with highlighted sample line and playback controls" width="280">
 
-Actual Android capture with sample data, cropped/matted from the native popup.
+Actual Android dialog-window capture with original sample lyrics, not a mockup.
 [Capture details](docs/SCREENSHOTS.md). Physical-phone acceptance is still pending.
+
+## Lyrics & faster player navigation — 0.5.0
+
+This build adds a native lyrics card and expanded, line-synced lyrics with
+follow/manual scrolling and tap-to-seek. It calls your selected Navidrome server's
+`getLyricsBySongId` endpoint; server-side plugins such as `nd-lyrics` participate
+according to the server's lyrics priority. Navify does not contact lyric providers
+directly, install server plugins, or edit music files.
+
+[Animated design mockup](design/lyrics/navify-lyrics-mockup.gif) — illustrative
+sample text, **not** an Android recording or a timing benchmark.
+
+Existing local/embedded lyrics and plugin results work through the same API.
+Plain lyrics are shown without invented synchronization; empty, loading, error
+and retry states are supported. A bounded, account-scoped session cache avoids
+re-fetching when reopening the player. Lyrics are not downloaded for durable
+offline use. Downloaded tracks need their original server account for a new lookup.
+
+The player window now dismisses without waiting for a bottom-sheet exit animation.
+A native emulator regression reproduced the old >180 ms dismissal and passed
+after the change. This does not establish end-to-end latency on your phone or
+certify artwork, GPU blur or network buffering performance. The complete local
+build passed **70 JVM tests and 43 native API-36 tests**, including screen-off and
+offline playback. [Reviewed Android sample capture](design/lyrics/lyrics-native-20261210-124019.png).
+Tests use mock servers, not a live account; phone acceptance and live provider
+availability remain unverified. **0.5.0 is a personal debug-signed prerelease**;
+install it over your existing app without uninstalling to retain app data.
 
 ## Explore
 
@@ -31,6 +58,7 @@ Actual Android capture with sample data, cropped/matted from the native popup.
 <summary><strong>Features</strong></summary>
 
 - Browse playlists, albums, search, favorites and cover art.
+- Server-provided synced/plain lyrics, auto-follow/manual scrolling and tap-to-seek.
 - Native queue, shuffle, repeat, notification and lock-screen controls.
 - Download songs and collections; play completed downloads without a server login.
 - Report qualified online/offline listens to Navidrome's existing counts/history.
@@ -44,7 +72,7 @@ does not guarantee every phone's battery, lock-screen or VPN behavior.
 </details>
 
 <details>
-<summary><strong>More screenshots</strong></summary>
+<summary><strong>More screenshots — earlier 0.4.0 UI</strong></summary>
 
 <img src="docs/images/0.4.0/downloads.png" alt="Native Downloads screen with sample tracks" width="240">
 <img src="docs/images/0.4.0/updates.png" alt="Native update settings with an illustrative future release" width="240">
@@ -148,9 +176,9 @@ signing key for in-place updates. This personal debug APK is not a Play Store bu
 <details>
 <summary><strong>Testing, limitations & version history</strong></summary>
 
-**v0.4.0: 60 JVM, 38 native API-36 and 8 focused appearance tests passed.**
-Reviewed screenshots and tests match the published APK. Checksums and signature
-details are attached to the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.4.0).
+**v0.5.0: 70 JVM and 43 native API-36 tests passed.** The reviewed lyrics capture
+and test evidence match the published APK. Checksums and signature details are
+attached to the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.0).
 
 Native coverage includes screen-off queue advancement, airplane-mode downloaded
 playback, listening-report retry/account isolation, update consent, APK identity

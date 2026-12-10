@@ -59,6 +59,29 @@ class NavidromeApiTest {
         assertNull(playlists[0].coverArt)
     }
 
+    @Test fun `lyrics use authenticated song id endpoint so server plugins can participate`() = runBlocking {
+        respond(""""lyricsList":{"structuredLyrics":[{"synced":true,"line":[{"start":1250,"value":"Sample line"}]}]}""")
+        val lyrics = api.lyrics("song/id & unicode আলো")!!
+        val request = server.takeRequest(2, TimeUnit.SECONDS)!!
+        assertEquals("/rest/getLyricsBySongId.view", request.requestUrl!!.encodedPath)
+        assertEquals("song/id & unicode আলো", request.requestUrl!!.queryParameter("id"))
+        assertNotNull(request.requestUrl!!.queryParameter("t"))
+        assertNull(request.requestUrl!!.queryParameter("p"))
+        assertFalse(request.path!!.contains(account.password))
+        assertEquals(1250L, lyrics.lines.single().startMs)
+    }
+
+    @Test fun `empty lyric responses are not network failures`() = runBlocking {
+        respond(""""lyricsList":{"structuredLyrics":[]}""")
+        assertNull(api.lyrics("song"))
+    }
+
+    @Test fun `oversized lyrics responses are bounded without exposing remote text`() = runBlocking {
+        server.enqueue(MockResponse().setBody("x".repeat(1024 * 1024 + 1)))
+        try { api.lyrics("song"); fail("Expected bounded lyrics response") }
+        catch (error: NavidromeException) { assertEquals("The lyrics response is too large.", error.message) }
+    }
+
     @Test fun `playlist order and duplicate entries are preserved in queue input`() = runBlocking {
         respond(""""playlist":{"entry":[{"id":"two","title":"Second","artist":"Artist","duration":168},{"id":"one","title":"First","artist":"Artist","duration":236},{"id":"two","title":"Second","artist":"Artist","duration":168}]}""")
         val tracks = api.playlistSongs("playlist-id")

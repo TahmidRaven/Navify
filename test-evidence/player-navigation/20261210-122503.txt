@@ -1,0 +1,65 @@
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.PlayerNavigationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+dev.sisyphus.navify.PlayerNavigationTest:
+INSTRUMENTATION_STATUS: test=dismissalReturnsToLibraryWithin180ms
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.sisyphus.navify.PlayerNavigationTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Failed to perform action Dismiss, the node is missing [Dismiss]
+Semantics of the node:
+Node #10 at (l=15.0, t=0.0, r=1065.0, b=1638.0)px, Tag: 'now-playing-sheet'
+IsContainer = 'true'
+PaneTitle = 'Bottom Sheet'
+TraversalIndex = '0.0'
+Has 1 child, 1 sibling
+Selector used: (TestTag = 'now-playing-sheet')
+
+	at androidx.compose.ui.test.ActionsKt.requireSemantics(Actions.kt:804)
+	at androidx.compose.ui.test.ActionsKt.performSemanticsAction(Actions.kt:590)
+	at dev.sisyphus.navify.PlayerNavigationTest.dismissalReturnsToLibraryWithin180ms(PlayerNavigationTest.kt:43)
+
+INSTRUMENTATION_STATUS: stream=
+Error in dismissalReturnsToLibraryWithin180ms(dev.sisyphus.navify.PlayerNavigationTest):
+java.lang.AssertionError: Failed to perform action Dismiss, the node is missing [Dismiss]
+Semantics of the node:
+Node #10 at (l=15.0, t=0.0, r=1065.0, b=1638.0)px, Tag: 'now-playing-sheet'
+IsContainer = 'true'
+PaneTitle = 'Bottom Sheet'
+TraversalIndex = '0.0'
+Has 1 child, 1 sibling
+Selector used: (TestTag = 'now-playing-sheet')
+
+	at androidx.compose.ui.test.ActionsKt.requireSemantics(Actions.kt:804)
+	at androidx.compose.ui.test.ActionsKt.performSemanticsAction(Actions.kt:590)
+	at dev.sisyphus.navify.PlayerNavigationTest.dismissalReturnsToLibraryWithin180ms(PlayerNavigationTest.kt:43)
+
+INSTRUMENTATION_STATUS: test=dismissalReturnsToLibraryWithin180ms
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 9.68
+There was 1 failure:
+1) dismissalReturnsToLibraryWithin180ms(dev.sisyphus.navify.PlayerNavigationTest)
+java.lang.AssertionError: Failed to perform action Dismiss, the node is missing [Dismiss]
+Semantics of the node:
+Node #10 at (l=15.0, t=0.0, r=1065.0, b=1638.0)px, Tag: 'now-playing-sheet'
+IsContainer = 'true'
+PaneTitle = 'Bottom Sheet'
+TraversalIndex = '0.0'
+Has 1 child, 1 sibling
+Selector used: (TestTag = 'now-playing-sheet')
+
+	at androidx.compose.ui.test.ActionsKt.requireSemantics(Actions.kt:804)
+	at androidx.compose.ui.test.ActionsKt.performSemanticsAction(Actions.kt:590)
+	at dev.sisyphus.navify.PlayerNavigationTest.dismissalReturnsToLibraryWithin180ms(PlayerNavigationTest.kt:43)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

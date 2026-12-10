@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "class": "dev.sisyphus.navify.LyricsUiTest,dev.sisyphus.navify.PlayerNavigationTest,dev.sisyphus.navify.NowPlayingAppearanceTest",
+  "device": "Navify_Visual_API36",
+  "physical_phone_tested": false,
+  "log": "T:\\CODE\\Navify\\test-evidence\\player-navigation\\20261210-123231.txt",
+  "tests": 13,
+  "app_sha256": "25ba7eb7d359fc4e26110d4a46e00c9a584996463ccbb51ce0a9d136b49b9f51",
+  "native_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\lyrics-native-20261210-123231.png"
+}

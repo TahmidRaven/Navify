@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — 2026-12-10
+
+- Add server-mediated OpenSubsonic lyrics lookup, including installed server-side
+  lyric plugins, without direct provider requests or server/music modifications.
+- Add a lyrics preview card and expanded native reading view, line highlighting,
+  auto-follow/manual scrolling, timestamp tap-to-seek and existing player controls.
+- Support plain lyrics honestly, loading/empty/error/retry states, timing offsets,
+  bounded responses and cancellation/account isolation in a session-only cache.
+- Replace the player popup's wait-for-exit-animation dismissal with an immediate
+  native dialog path; preserve playback ownership, backdrop and compact controls.
+- Add mock-server/model/native UI tests and an explicitly illustrative mockup GIF.
+- Keep offline lyric persistence, word-level karaoke and physical-phone performance
+  acceptance out of the implemented scope. Passed 70 JVM and 43 native API-36 tests,
+  including existing screen-off/offline playback and reviewed native lyric capture.
+
 ## 0.4.0 — 2026-12-08
 
 - Add manual in-app GitHub update checks and an off-by-default daily metadata

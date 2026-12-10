@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "class": "all",
+  "device": "Navify_Visual_API36",
+  "physical_phone_tested": false,
+  "log": "T:\\CODE\\Navify\\test-evidence\\player-navigation\\20261210-124019.txt",
+  "tests": 43,
+  "app_sha256": "9fb2cd540bc6132bc00228b2205244fb0bacca66a639e9181dd2ae75939d1dd4",
+  "native_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\lyrics-native-20261210-124019.png"
+}

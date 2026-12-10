@@ -56,6 +56,7 @@ class NavidromeApi(
     private val base = normalizeServer(account.server)
     internal val ownerKey = offlineOwner(account)
     private val coverCache = ConcurrentHashMap<String, String>()
+    private val lyricsClient = client.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
     // Scrobbling changes server state. Do not invisibly retry or follow redirects.
     private val reportClient = client.newBuilder().retryOnConnectionFailure(false)
         .followRedirects(false).followSslRedirects(false).callTimeout(20, TimeUnit.SECONDS)
@@ -92,7 +93,8 @@ class NavidromeApi(
 
     fun stream(song: Song): String = url("stream", mapOf("id" to song.id, "format" to "raw"))
 
-    private suspend fun call(method: String, parameters: Map<String, String> = emptyMap(), http: OkHttpClient = client): JSONObject =
+    private suspend fun call(method: String, parameters: Map<String, String> = emptyMap(), http: OkHttpClient = client,
+        maxResponseBytes: Long? = null): JSONObject =
         suspendCancellableCoroutine { continuation ->
             val request = Request.Builder().url(url(method, parameters)).header("Accept", "application/json").build()
             val call = http.newCall(request)
@@ -108,7 +110,12 @@ class NavidromeApi(
                     val result = runCatching {
                         response.use {
                             if (!response.isSuccessful) throw NavidromeException("Server returned HTTP ${response.code}. Check the address and connection.")
-                            val text = response.body?.string().orEmpty()
+                            val text = if (maxResponseBytes == null) response.body?.string().orEmpty() else {
+                                val source = response.body?.source()
+                                source?.request(maxResponseBytes + 1)
+                                if ((source?.buffer?.size ?: 0) > maxResponseBytes) throw NavidromeException("The lyrics response is too large.")
+                                source?.readUtf8().orEmpty()
+                            }
                             val root = try {
                                 JSONObject(text).getJSONObject("subsonic-response")
                             } catch (_: Exception) {
@@ -133,6 +140,11 @@ class NavidromeApi(
         }
 
     suspend fun ping() { call("ping") }
+
+    suspend fun lyrics(songId: String): SongLyrics? {
+        require(songId.isNotBlank()) { "Choose a song to load lyrics." }
+        return parseSongLyrics(call("getLyricsBySongId", mapOf("id" to songId), lyricsClient, 1024 * 1024))
+    }
 
     suspend fun scrobble(songId: String, startedAtMs: Long) {
         require(songId.isNotBlank() && startedAtMs > 0) { "Invalid listening event." }

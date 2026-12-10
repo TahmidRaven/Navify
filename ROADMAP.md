@@ -1,9 +1,11 @@
 # Navify iterations
 
-Current build/release: **v0.4.0**, version code **9**. Manual and opt-in daily update
-checking are implemented. Passed 60 JVM, 38 native and 8 focused appearance tests
-with reviewed native captures matching the release APK. Queue/Download still share
-one row; native playback/reporting are preserved.
+Current release: **v0.5.0 / code 10**. Server-mediated synced and plain lyrics,
+expanded follow/tap-to-seek UI and immediate player dismissal are implemented.
+Passed 70 JVM and 43 native API-36 tests, with a reviewed native lyrics capture.
+Native playback, downloads, reporting and opt-in app updates are preserved. Phone
+latency/live-provider acceptance remains pending; historical iteration test counts
+below must not be used to certify this build.
 
 ## v0.1.0 — Native streaming foundation
 

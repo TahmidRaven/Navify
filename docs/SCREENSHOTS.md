@@ -1,6 +1,26 @@
 # Navify screenshots
 
-## 0.4.0 — App updates, actual Android captures
+## 0.5.0 — Synced lyrics, actual Android capture
+
+The production lyrics composable was captured inside the production player dialog
+on the owned Google API-36 visual emulator, using original sample lyrics and no
+real server/account. This is a native dialog-window PixelCopy, not a whole-phone
+capture or the separately labelled animated mockup.
+
+<img src="../design/lyrics/lyrics-native-20261210-124019.png" alt="Native Navify 0.5.0 synced lyrics with sample line highlighted and playback controls" width="320">
+
+All **70 JVM and 43 native API-36 tests passed**, including existing screen-off and
+offline playback. APK-bound evidence:
+`test-evidence/player-navigation/20261210-124019.json`. The tested APK SHA-256 is
+`9fb2cd540bc6132bc00228b2205244fb0bacca66a639e9181dd2ae75939d1dd4`.
+
+The image was visually reviewed. It does not prove live-provider availability,
+real-phone rendering/latency or GPU backdrop blur. The
+[animated design GIF](../design/lyrics/navify-lyrics-mockup.gif) is illustrative,
+not a recording of Android or a timing benchmark. Older captures below retain
+their original version/evidence; they do not certify the new APK.
+
+## 0.4.0 — App updates, actual Android captures (historical)
 
 Production composables captured on the owned Google API-36 visual emulator,
 1080×2400 at 420 dpi, using injected local state and generic login addresses.

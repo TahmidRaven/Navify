@@ -32,8 +32,8 @@ android {
         applicationId = "dev.sisyphus.navify"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.4.0"
+        versionCode = 10
+        versionName = "0.5.0"
         buildConfigField("String", "HOME_SERVER", presetLiteral("NAVIFY_HOME_URL"))
         buildConfigField("String", "TAILSCALE_SERVER", presetLiteral("NAVIFY_TAILSCALE_URL"))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

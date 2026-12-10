@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "class": "dev.sisyphus.navify.PlayerNavigationTest",
+  "device": "Navify_Visual_API36",
+  "physical_phone_tested": false,
+  "log": "T:\\CODE\\Navify\\test-evidence\\player-navigation\\20261210-122711.txt",
+  "app_sha256": "7e3d383034af7533d8951df16973f2f66234fefc2ae35cd02deb3c7d97d88ec9"
+}

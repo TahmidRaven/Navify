@@ -4,7 +4,45 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.4.0 status
+## v0.5.0 lyrics and player navigation
+
+Version 0.5.0 / code 10 is a personal debug-signed prerelease. Use only the
+owned-emulator runner for automated testing:
+
+```text
+python tools/player_navigation_check.py --all --screenshots
+```
+
+`LyricsUiTest` exercises synced highlighting, timestamp seeking, plain lyrics,
+loading/error/retry/expand, transport callbacks and the actual expanded native
+window using original sample lyrics. The full suite also retains the existing
+mock-server, offline, display-off playback and encrypted-account checks. No test
+uses a real server or account. The final local build passed **70 JVM / 43 native
+API-36 tests**, including existing screen-off and offline playback. Evidence:
+`test-evidence/player-navigation/20261210-124019.json`. Reviewed sample capture:
+`design/lyrics/lyrics-native-20261210-124019.png`. APK SHA-256:
+`9fb2cd540bc6132bc00228b2205244fb0bacca66a639e9181dd2ae75939d1dd4`.
+
+`PlayerNavigationTest` reproduced the old player still blocking library input
+180 ms after dismissal, then passed after removing the wait-for-sheet-animation
+path. This is a virtual-frame Compose regression, not a physical-phone stopwatch.
+
+Phone acceptance still required:
+
+1. Install the preview over the existing app without uninstalling; verify saved
+   login, offline audio and playlists remain available.
+2. Open Now Playing, scroll to Lyrics and expand it. Confirm synchronized lyrics
+   follow playback, a manual scroll suspends following and Follow lyrics resumes.
+3. Tap a timed line and check audio seeks to that line. Pause, seek backwards,
+   skip tracks and switch accounts; lyrics must not keep the wrong track/account.
+4. Verify plain/empty/provider-error cases and Retry, without blocking controls.
+5. Back from expanded lyrics returns to the player; Back/outside/downward drag on
+   its handle returns to the same library position. Check tap/open/dismiss latency
+   on the actual phone, with both warm/cold artwork and online/offline playback.
+6. Screen-off playback and queue advancement must remain independent of this UI.
+   Offline lyric persistence and word-by-word karaoke are not implemented.
+
+## v0.4.0 status (published release)
 
 Current build **0.4.0 / code 9** adds manual and opt-in daily GitHub update
 checks. **60 JVM / 38 native API-36 / 8 focused appearance tests passed**.

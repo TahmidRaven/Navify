@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.4.0**, Android version code **9**. Settings reads
+Current version: **v0.5.0**, Android version code **10**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -116,6 +116,12 @@ ticker must never stop playback or advancement.
   translates failures into safe messages, and exposes state flows to Compose.
 - `NavifyUi.kt`: login, library, search, details, now playing, queue and connection
   settings. Password input is intentionally absent from saved-state bundles.
+- `Lyrics.kt` / `LyricsUi.kt`: bounded OpenSubsonic lyric parsing, account/track-keyed
+  cancellable session cache and native synced/plain lyrics presentation. Only the
+  selected server is queried. Lyrics never own the player, write media files or
+  delay showing/closing its window. Positive timing offsets display earlier and
+  are applied consistently to highlighting and tap-to-seek. Word-level karaoke,
+  translation selection and persistent offline lyric storage are not implemented.
 - `ListeningCounter.kt` / `PlaybackListeningTracker.kt`: actual-playback policy
   and service-owned sampling; no UI lifecycle dependency.
 - `ListeningStore.kt` / `ListeningReports.kt`: private SQLite outbox, settings,
@@ -209,6 +215,20 @@ While the popup is present, Android 12+ blurs only the underlying Scaffold. Dism
 removes that modifier. Earlier Android uses a denser translucent popup instead.
 This supersedes v0.1.2's alpha-only backdrop treatment; it does not change other
 screens while the popup is closed or change native playback ownership.
+
+## 0.5.0 player navigation
+
+The production `NowPlayingDialog` now uses a native Compose `Dialog` with platform
+window animations disabled, rather than waiting for Material's modal-sheet spring
+before invoking dismissal. It retains the compact artwork/transport body, scoped
+library backdrop, outside/back dismissal and a downward-drag handle. Expanded
+lyrics share that window; Back first returns to the player. The underlying library
+stays composed and is not refreshed when the player closes.
+
+`PlayerNavigationTest` exercises this same production window with local fixtures.
+The original dismiss path failed its 180 ms virtual-frame budget, and the new path
+passed. These are deterministic Compose animation/input checks, not physical-phone
+latency numbers or a complete diagnosis of GPU blur, artwork or network buffering.
 
 ## Network and privacy
 

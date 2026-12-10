@@ -61,6 +61,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val library = _library.asStateFlow()
     private val _playback = MutableStateFlow(PlaybackState())
     val playback = _playback.asStateFlow()
+    private val lyricsLoader = LyricsLoader(viewModelScope)
+    internal val lyrics = lyricsLoader.state
     private val controllerFuture = MediaController.Builder(application,
         SessionToken(application, ComponentName(application, PlaybackService::class.java))).buildAsync()
 
@@ -136,6 +138,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (generation != sessionGeneration) return@launch
                 savedAccount = retained
                 api = client
+                lyricsLoader.clear()
                 offlineStore.signedIn(normalized)
                 listeningReports.signedIn(normalized)
                 _library.value = LibraryState(account = normalized, loading = true,
@@ -217,6 +220,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     fun cover(id: String?): String? = api?.cover(id)
     fun songCover(song: Song?): String? = song?.let { if (it.offlineKey != null) offlineStore.localArtwork(it.offlineKey) else cover(it.coverArt) }
+    internal fun loadLyrics(song: Song, retry: Boolean = false) {
+        val client = api
+        if (client == null || (song.offlineKey != null && song.offlineKey != offlineKey(client.ownerKey, song.id))) {
+            lyricsLoader.unavailable(song.id)
+            return
+        }
+        lyricsLoader.load(LyricsKey(client.ownerKey, song.id), force = retry) { client.lyrics(song.id) }
+    }
+    internal fun hideLyrics() { lyricsLoader.cancel() }
     fun clearError() { _library.update { it.copy(error = null) } }
 
     fun downloadSongs(songs: List<Song>, playlistId: String? = null, title: String? = null) {
@@ -345,6 +357,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         sessionGeneration++
         playbackRequest++
         api = null
+        lyricsLoader.clear()
         offlineStore.signedOut()
         listeningReports.signedOut()
         connectJob?.cancel(); mixJob?.cancel(); searchJob?.cancel(); detailJob?.cancel()
@@ -368,6 +381,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        lyricsLoader.clear()
         controller?.removeListener(listener)
         MediaController.releaseFuture(controllerFuture)
         super.onCleared()

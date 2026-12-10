@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -35,6 +37,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -46,6 +51,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -483,11 +492,25 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
 @Composable
 private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit, onQueue: () -> Unit) {
     val song = playback.song ?: return
-    NowPlayingDialog(onDismiss) {
-        NowPlayingContent(playback, model.songCover(song), library.favorites.any { it.id == song.id },
-            { model.toggleStar(song) }, model::seekTo, onQueue,
-            onDownload = if (library.account != null && song.offlineKey == null) ({ model.downloadSongs(listOf(song)) }) else null) {
-            PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
+    val lyrics by model.lyrics.collectAsStateWithLifecycle()
+    var expandedLyrics by rememberSaveable(song.id, song.offlineKey) { mutableStateOf(false) }
+    LaunchedEffect(song.id, song.offlineKey, library.account) { model.loadLyrics(song) }
+    DisposableEffect(model) { onDispose { model.hideLyrics() } }
+    val currentLyrics = if (lyrics.songId == song.id) lyrics else LyricsState(song.id, loading = true)
+    val retry = { model.loadLyrics(song, retry = true) }
+    NowPlayingDialog(onDismiss = { if (expandedLyrics) expandedLyrics = false else onDismiss() }, expanded = expandedLyrics) {
+        if (expandedLyrics) {
+            LyricsScreen(playback, currentLyrics, { expandedLyrics = false }, model::seekTo, retry,
+                modifier = Modifier.weight(1f)) {
+                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
+            }
+        } else {
+            NowPlayingContent(playback, model.songCover(song), library.favorites.any { it.id == song.id },
+                { model.toggleStar(song) }, model::seekTo, onQueue,
+                onDownload = if (library.account != null && song.offlineKey == null) ({ model.downloadSongs(listOf(song)) }) else null,
+                lyrics = currentLyrics, onExpandLyrics = { expandedLyrics = true }, onRetryLyrics = retry) {
+                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
+            }
         }
     }
 }
@@ -495,7 +518,9 @@ private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: M
 /** The actual popup body, also used by the isolated native appearance fixture. */
 @Composable
 internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favorite: Boolean,
-    toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, onDownload: (() -> Unit)? = null, controls: @Composable () -> Unit) {
+    toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, onDownload: (() -> Unit)? = null,
+    lyrics: LyricsState? = null, onExpandLyrics: (() -> Unit)? = null, onRetryLyrics: (() -> Unit)? = null,
+    controls: @Composable () -> Unit) {
     val song = playback.song ?: return
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("NAVIFY · NOW PLAYING", color = Muted, letterSpacing = 2.sp, fontSize = 11.sp, fontWeight = FontWeight.Medium)
@@ -539,6 +564,10 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
                 Spacer(Modifier.width(8.dp)); Text("Download", fontSize = 13.sp, fontWeight = FontWeight.Normal)
             }
         }
+        if (lyrics != null && onExpandLyrics != null) {
+            Spacer(Modifier.height(16.dp))
+            LyricsCard(lyrics, playback.positionMs, onExpandLyrics, onRetryLyrics ?: {})
+        }
     }
 }
 
@@ -574,15 +603,40 @@ internal fun NowPlayingSeekBar(value: Float, onValueChange: (Float) -> Unit, onV
 }
 
 @Composable
-internal fun NowPlayingDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet,
-        modifier = Modifier.testTag("now-playing-sheet"),
-        sheetMaxWidth = 400.dp,
-        containerColor = nowPlayingSheetSurfaceForApi(Build.VERSION.SDK_INT), contentColor = Color.White,
-        scrimColor = Color.Black.copy(alpha = 0.32f), tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle() }, content = content)
+internal fun NowPlayingDialog(onDismiss: () -> Unit, expanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    // Material's modal sheet waits for a spring animation before onDismissRequest.
+    // A native dialog keeps playback service-owned and returns input to the library
+    // immediately, without an extra platform window animation on either transition.
+    val height = LocalConfiguration.current.screenHeightDp.dp * 0.94f
+    val threshold = with(LocalDensity.current) { 48.dp.toPx() }
+    val dismissNow by rememberUpdatedState(onDismiss)
+    Dialog(onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setWindowAnimations(0); window?.setDimAmount(0f) }
+        Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
+                .clickable { dismissNow() }.semantics { contentDescription = "Close player" })
+            androidx.compose.material3.Surface(
+                modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = if (expanded) 600.dp else 400.dp).fillMaxWidth()
+                    .then(if (expanded) Modifier.fillMaxHeight(0.96f) else Modifier.heightIn(max = height)).testTag("now-playing-sheet")
+                    .semantics { dismiss { dismissNow(); true } },
+                color = if (expanded) LyricsSurface else nowPlayingSheetSurfaceForApi(Build.VERSION.SDK_INT), contentColor = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), tonalElevation = 0.dp) {
+                Column(if (expanded) Modifier.fillMaxSize() else Modifier.navigationBarsPadding()) {
+                    Box(Modifier.fillMaxWidth().height(32.dp).pointerInput(threshold) {
+                        var dragged = 0f
+                        detectVerticalDragGestures(onDragStart = { dragged = 0f },
+                            onDragEnd = { if (dragged > threshold) dismissNow() },
+                            onVerticalDrag = { change, amount -> change.consume(); dragged += amount })
+                    }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(Muted))
+                    }
+                    content()
+                }
+            }
+        }
+    }
 }
 
 @Composable
