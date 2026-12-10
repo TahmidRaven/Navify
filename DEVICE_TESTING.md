@@ -4,7 +4,40 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.5.0 lyrics and player navigation
+## v0.5.1 compact lyrics and opening latency
+
+The player now places a single synced lyric line directly under artwork. Tap it
+to expand; plain lyrics use an explicit label rather than fake synchronization.
+Long lines ellipsize. Errors open the expanded view for details and Retry.
+The published v0.5.0 APK still has the earlier bottom lyrics card.
+
+Build and **70 JVM tests passed**. Eight focused native tests passed against
+0.5.1, including lyrics, dismissal, synchronous selection and the
+real-frame opening regression. All **46 native tests passed**, including
+screen-off/offline playback. Evidence: `test-evidence/player-navigation/20261210-144125.json`.
+APK SHA-256: `bb4e6b3cb2dc8b2d3038f87e1cd5d6595740a4466a24aa3649de15da140c504b`. Only
+`Navify_Visual_API36` is used for these checks.
+
+The old window-per-tap negative-control fixture measured **788.04 ms** from the
+MiniPlayer callback to first draw; the retained/premeasured activity-window overlay
+measured **48.91 ms**, then **61.51 ms**, and **37.30 ms** in the final suite. These use real
+Choreographer frames without Compose's virtual test clock. The regression requires
+<=100 ms in the isolated fixture; it does not measure GPU/display presentation,
+OS touch delivery, network/audio startup or the user's physical phone. The original
+Compose-rule wall-clock probes included test idling overhead and are not benchmarks.
+
+The opt-in `legacyOpening=true` instrumentation argument deliberately enables the
+historical slow window construction as a negative control. Its expected failing
+log and the passing candidate log are retained under `test-evidence/player-navigation/`.
+The normal suite never enables it.
+
+Phone acceptance: verify artwork → lyric → title ordering, tap-to-expand/back,
+readability at enlarged font sizes, pause/forward/backwards seeks, track changes,
+plain/no-lyrics/error states, and unchanged queue/Download/playback controls.
+Physical-phone performance and live provider availability are not certified by
+sample-state emulator tests. No app test contacts the real music server.
+
+## v0.5.0 lyrics and player navigation (published)
 
 Version 0.5.0 / code 10 is a personal debug-signed prerelease. Use only the
 owned-emulator runner for automated testing:

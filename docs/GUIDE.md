@@ -41,11 +41,13 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.4.0 (version code 9) — in-app update checking.**
-Manual and optional daily GitHub checks are implemented and verified with
-**60 JVM, 38 native and 8 focused appearance tests**. Get the verified APK from
-GitHub Releases below. Install this version manually once to enable future in-app
-update checking.
+**Current version: v0.5.1 (version code 11) — compact lyrics and faster opening.**
+One synced lyric line below artwork opens expanded lyrics. The retained player
+overlay and immediate selected-song feedback avoid waiting for window creation
+or queue preparation. Verified with **70 JVM and 46 native API-36 tests**;
+the real-frame opening fixture measured 37 ms, not a phone-performance guarantee.
+Get the verified APK from GitHub Releases. Install over the existing app, without
+uninstalling. Manual and optional daily update checking remain available.
 Qualified listening reports and offline playback are preserved.
 Your queue and icon + Download still share one row, with offline playback preserved.
 

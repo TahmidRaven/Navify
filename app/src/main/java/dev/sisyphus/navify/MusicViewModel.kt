@@ -52,6 +52,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var connectJob: Job? = null
     private var mixJob: Job? = null
     private var playbackRequest = 0
+    private var preparingRequest: Int? = null
     private var controller: MediaController? = null
     private val controllerReady = CompletableDeferred<MediaController>()
     private var searchJob: Job? = null
@@ -251,10 +252,21 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val request = ++playbackRequest
         mixJob?.cancel()
         mixJob = null
+        preparingRequest = request
+        val selected = songs[start.coerceIn(songs.indices)]
+        // Selection feedback must not wait for the service connection or the
+        // potentially long, suspending per-track offline/queue checks below.
+        _playback.value = PlaybackState(song = selected, buffering = true,
+            durationMs = selected.duration * 1000L, shuffle = shuffle,
+            repeatMode = _playback.value.repeatMode, queueIndex = start.coerceIn(songs.indices),
+            queue = songs, wantsPlayback = true)
         viewModelScope.launch {
             try {
                 val player = controllerReady.await()
-                if (api !== client || request != playbackRequest) return@launch
+                if (api !== client || request != playbackRequest) {
+                    if (preparingRequest == request) { preparingRequest = null; updatePlayback() }
+                    return@launch
+                }
                 playbackError = null
                 player.shuffleModeEnabled = shuffle
                 val items = songs.map { song ->
@@ -265,16 +277,27 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         else -> song.mediaItem(client)
                     }
                 }
-                if (api !== client || request != playbackRequest) return@launch
+                if (api !== client || request != playbackRequest) {
+                    if (preparingRequest == request) { preparingRequest = null; updatePlayback() }
+                    return@launch
+                }
                 // Reset-position chooses the first shuffled window. Explicit index 0
                 // could start halfway through the shuffled order and skip tracks.
                 if (shuffle) player.setMediaItems(items)
                 else player.setMediaItems(items, start.coerceIn(songs.indices), 0)
+                preparingRequest = null
                 player.prepare()
                 player.play()
                 updatePlayback()
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { _playback.update { it.copy(error = userMessage(error)) } }
+            catch (error: Exception) {
+                if (request == playbackRequest) {
+                    preparingRequest = null
+                    playbackError = userMessage(error)
+                    updatePlayback()
+                    _playback.update { it.copy(buffering = false, error = playbackError) }
+                }
+            }
         }
     }
 
@@ -296,6 +319,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePlay() {
+        if (preparingRequest != null) { stopPlayback(); return }
         controller?.let {
             if (it.playWhenReady) it.pause() else {
                 playbackError = null
@@ -305,7 +329,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-    fun stopPlayback() { controller?.run { stop(); clearMediaItems() }; playbackRequest++; updatePlayback() }
+    fun stopPlayback() {
+        playbackRequest++
+        preparingRequest = null
+        controller?.run { stop(); clearMediaItems() }
+        if (controller == null) _playback.value = PlaybackState() else updatePlayback()
+    }
     fun removeDownload(key: String) {
         if (_playback.value.queue.any { it.offlineKey == key }) stopPlayback()
         offlineStore.remove(key)
@@ -344,6 +373,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun tickPosition() { updatePlayback(includeQueue = false) }
 
     private fun updatePlayback(includeQueue: Boolean = true) {
+        if (preparingRequest != null) return
         val player = controller ?: return
         val queue = if (includeQueue) (0 until player.mediaItemCount).map { player.getMediaItemAt(it).song() } else _playback.value.queue
         val current = player.currentMediaItem?.song()
@@ -356,6 +386,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun logout() {
         sessionGeneration++
         playbackRequest++
+        preparingRequest = null
         api = null
         lyricsLoader.clear()
         offlineStore.signedOut()

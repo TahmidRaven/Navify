@@ -22,39 +22,28 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal val LyricsSurface = Color(0xFF173D32)
 
 @Composable
-internal fun LyricsCard(state: LyricsState, positionMs: Long, expand: () -> Unit, retry: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(LyricsSurface).padding(18.dp)
-        .testTag("lyrics-card")) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Lyrics", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            TextButton(onClick = expand, modifier = Modifier.semantics { contentDescription = "Expand lyrics" }) { Text("Expand ↗") }
-        }
-        when {
-            state.loading -> {
-                LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 12.dp), color = MaterialTheme.colorScheme.primary)
-                Text("Looking up lyrics…", fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f))
-            }
-            state.message != null -> LyricsMessage(state.message, retry)
-            state.lyrics == null -> Text("No lyrics found for this song.", color = Color.White.copy(alpha = 0.75f), modifier = Modifier.padding(vertical = 14.dp))
-            else -> {
-                val lyrics = state.lyrics
-                val active = lyrics.activeLineAt(positionMs)
-                val start = maxOf(0, active - 1)
-                lyrics.lines.drop(start).take(3).forEachIndexed { index, line ->
-                    Text(line.text.ifBlank { "♪" }, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(vertical = 3.dp),
-                        color = Color.White.copy(alpha = if (!lyrics.synced || start + index == active) 1f else 0.48f))
-                }
-                Text(if (lyrics.synced) "Synced · via Navidrome" else "Plain lyrics · via Navidrome",
-                    fontSize = 11.sp, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(top = 12.dp))
-            }
-        }
+internal fun CurrentLyricLine(state: LyricsState, positionMs: Long, expand: () -> Unit) {
+    val lyrics = state.lyrics
+    val text = when {
+        state.loading -> "Looking up lyrics…"
+        state.message != null -> "Lyrics unavailable · tap to open"
+        lyrics == null -> "No lyrics found · tap to open"
+        !lyrics.synced -> "Plain lyrics · tap to open"
+        else -> lyrics.lines.getOrNull(lyrics.activeLineAt(positionMs))?.text?.ifBlank { "♪" } ?: "♪"
+    }
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("current-lyric-line")
+        .clip(RoundedCornerShape(8.dp)).clickable(onClickLabel = "Expand lyrics", onClick = expand)
+        .semantics { contentDescription = "Expand lyrics" }.padding(horizontal = 8.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center) {
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.8f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

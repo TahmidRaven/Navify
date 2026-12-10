@@ -3,8 +3,8 @@
 **Your server. Your soundtrack.** A native Android music client for your
 self-hosted [Navidrome](https://www.navidrome.org/) library—not a browser player.
 
-**[Download v0.5.0 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.5.0/Navify-0.5.0-debug.apk)**
-· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.0)
+**[Download v0.5.1 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.5.1/Navify-0.5.1-debug.apk)**
+· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.1)
 · [All releases](https://github.com/TahmidRaven/Navify/releases)
 
 Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
@@ -20,12 +20,30 @@ Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
 The personal APK includes convenience server-address presets, **not a username or
 password**. You still need your own authorized account and network access.
 
-<img src="design/lyrics/lyrics-native-20261210-124019.png" alt="Navify's native synced lyrics view with highlighted sample line and playback controls" width="280">
+<img src="design/lyrics/compact-lyrics-native-20261210-144125.png" alt="Navify player with a single synced lyric directly below artwork and playback controls" width="280">
 
-Actual Android dialog-window capture with original sample lyrics, not a mockup.
+Actual Android activity-overlay capture with original sample lyrics, not a mockup.
 [Capture details](docs/SCREENSHOTS.md). Physical-phone acceptance is still pending.
 
-## Lyrics & faster player navigation — 0.5.0
+## Compact lyrics & faster player opening — 0.5.1
+
+This build replaces the bottom lyrics card with **one current synced line
+directly beneath the artwork**. Tap it to open the existing expanded lyrics view;
+playback controls, queue and Download remain in the player. Long lines truncate
+instead of wrapping. Plain lyrics are labelled rather than given invented timing;
+loading/unavailable states also open the expanded view, where Retry remains.
+
+The player stays precomposed in the existing activity window instead of creating
+a new dialog on tap. Selecting a track opens the player and shows that selection
+before audio-service/queue checks complete. Audio still needs to prepare/buffer.
+
+Passed **70 JVM and 46 native API-36 tests**, including screen-off/offline playback.
+The real-frame fixture measured **37 ms** from the mini-player callback to first
+draw (historical window-per-tap negative control: **788 ms**). This is not OS input
+latency, GPU presentation or a physical-phone guarantee. Install over your existing
+app without uninstalling; 0.5.1 / code 11 retains the same signing identity.
+
+## Lyrics & faster player navigation — historical 0.5.0
 
 This build adds a native lyrics card and expanded, line-synced lyrics with
 follow/manual scrolling and tap-to-seek. It calls your selected Navidrome server's
@@ -176,9 +194,9 @@ signing key for in-place updates. This personal debug APK is not a Play Store bu
 <details>
 <summary><strong>Testing, limitations & version history</strong></summary>
 
-**v0.5.0: 70 JVM and 43 native API-36 tests passed.** The reviewed lyrics capture
+**v0.5.1: 70 JVM and 46 native API-36 tests passed.** The reviewed lyrics capture
 and test evidence match the published APK. Checksums and signature details are
-attached to the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.0).
+attached to the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.1).
 
 Native coverage includes screen-off queue advancement, airplane-mode downloaded
 playback, listening-report retry/account isolation, update consent, APK identity

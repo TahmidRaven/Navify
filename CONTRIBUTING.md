@@ -67,7 +67,7 @@ acceptance remains separate from assembly and emulator evidence.
 
 ## Versioned visuals
 
-Current version: **0.2.1**, version code **7**. Use `BuildConfig.VERSION_NAME`
+Current version: **0.5.1**, version code **11**. Use `BuildConfig.VERSION_NAME`
 for app-facing version text; increment
 `versionCode` for installable updates. Update README,
 CHANGELOG, release notes and current screenshot captions together. Keep historical

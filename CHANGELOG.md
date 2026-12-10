@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.1 — 2026-12-10
+
+- Replace the bottom lyrics preview card with one synced line immediately below
+  player artwork; tapping it opens the existing expanded lyrics view.
+- Preserve transport/queue/Download actions, show honest plain/unavailable states,
+  and keep retry in expanded lyrics. Truncate long lines without wrapping.
+- Add native coverage for placement, changing playback time, backwards seeks,
+  pre-lyric gaps, single-line truncation and compact-to-expanded navigation.
+- Keep a precomposed player in the existing activity window instead of creating
+  a separate dialog on tap. Closed content is unplaced, inaccessible and untouchable.
+- Show the selected song immediately while the native queue/service prepares;
+  list and Downloads selections open the player without waiting for that work.
+- Guard pending selections against old controller ticks and superseded requests.
+- Reproduce the old window-per-tap delay with a real-frame negative-control fixture;
+  the candidate passes the 100 ms callback-to-first-draw emulator regression.
+- Pass 70 JVM and 46 native API-36 tests, including screen-off/offline playback.
+  Final fixture measured 37 ms callback-to-first-draw; not a phone/GPU guarantee.
+- Physical-phone latency and live-provider acceptance remain unverified.
+
 ## 0.5.0 — 2026-12-10
 
 - Add server-mediated OpenSubsonic lyrics lookup, including installed server-side

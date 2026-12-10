@@ -1,5 +1,25 @@
 # Navify screenshots
 
+## 0.5.1 — Compact lyrics and retained player overlay
+
+<img src="../design/lyrics/compact-lyrics-native-20261210-144125.png" alt="Native Navify 0.5.1 player with one lyric line directly under artwork and original sample text" width="320">
+
+<img src="../design/lyrics/lyrics-native-20261210-144125.png" alt="Native Navify 0.5.1 expanded synced sample lyrics after tapping the compact line" width="320">
+
+These visually reviewed 1080×2400 RGBA images capture the production overlay in
+the activity's Compose tree on the owned API-36 visual emulator. They are not
+separate dialog-window captures or HTML mockups. Original sample text and fallback
+artwork are used; no personal account or real server is accessed. Empty backdrop
+areas are part of this isolated fixture, not a screenshot of the real library.
+
+All **70 JVM and 46 native API-36 tests passed**.
+APK-bound evidence: `test-evidence/player-navigation/20261210-144125.json`.
+APK SHA-256: `bb4e6b3cb2dc8b2d3038f87e1cd5d6595740a4466a24aa3649de15da140c504b`.
+The fixture tests tap-to-expand/back and visible playback/queue/Download controls.
+It does not certify phone latency, GPU presentation, live artwork/providers or
+every device/font size. The older animated design GIF describes the historical
+0.5.0 bottom-card design, not this compact-line revision.
+
 ## 0.5.0 — Synced lyrics, actual Android capture
 
 The production lyrics composable was captured inside the production player dialog

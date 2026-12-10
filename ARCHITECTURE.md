@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.5.0**, Android version code **10**. Settings reads
+Current version: **v0.5.1**, Android version code **11**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -99,6 +99,24 @@ controller to the service and submits the whole queue. ExoPlayer owns media
 loading, timing and next-track transitions even when the Compose UI is stopped.
 The UI's progress ticker runs only while its lifecycle is resumed; disabling the
 ticker must never stop playback or advancement.
+
+### Player opening (v0.5.1)
+
+`NowPlayingOverlay` stays composed and measured in the activity's existing window.
+While closed its content is not placed/drawn, receives no touch events, exposes no
+child accessibility semantics and handles no Back events. Opening places cached
+content rather than constructing a platform dialog. The covered library's semantics
+are cleared while the player is visible. Lyrics load only when opened.
+
+Song selection immediately publishes a pending `PlaybackState` while the complete
+queue is prepared asynchronously and submitted to the service. Old controller ticks
+cannot replace that selection; stop/logout/newer requests invalidate it. Native
+service-owned playback and queue advancement are unchanged. The preview is visual
+feedback, not a claim that audio is already playing or buffered.
+
+The real-frame test measures the MiniPlayer callback to Compose's first draw on
+the owned emulator. It excludes OS input delivery and GPU/display presentation,
+and does not certify latency on a physical phone.
 
 ## Modules
 

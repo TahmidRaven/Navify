@@ -52,11 +52,11 @@ log = evidence / ('native-tests-' + stamp + '.txt')
 log.write_text(result.stdout + result.stderr, encoding='utf-8')
 print('NATIVE_INSTRUMENTATION', result.returncode, result.stdout, result.stderr, flush=True)
 summary = re.search(r'OK \((\d+) tests?\)', result.stdout)
-expected_tests = 43
+expected_tests = 46
 passed = result.returncode == 0 and summary is not None and int(summary.group(1)) == expected_tests and 'FAILURES!!!' not in result.stdout
 report = {'device': 'Navify_Test_API36', 'serial': serial, 'transport': transport, 'passed': passed,
           'tests': expected_tests,
-          'scope': 'Lyrics synced/plain UI, seek/retry and immediate player dismissal; update opt-in/reopen/errors, signed APK identity and scoped installer URI; display-off streaming/downloaded playback and listening reports; account isolation; login/Keystore; native transport and appearance fixtures',
+          'scope': 'Compact/expanded synced/plain lyrics, seek/retry; precomposed activity-window player opening with real-frame 100ms budget, immediate selection and dismissal; update opt-in/reopen/errors, signed APK identity and scoped installer URI; display-off streaming/downloaded playback and listening reports; account isolation; login/Keystore; native transport and appearance fixtures',
           'physical_phone_tested': False, 'app_apk_sha256': hashlib.sha256(packages[0].read_bytes()).hexdigest(),
           'test_apk_sha256': hashlib.sha256(packages[1].read_bytes()).hexdigest(),
           'log': str(log), 'time': datetime.datetime.now().isoformat()}

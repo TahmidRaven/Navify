@@ -29,7 +29,7 @@ class PlayerNavigationTest {
                 var open by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize()) {
                     Button(onClick = { open = true }) { Text("Open song") }
-                    if (open) NowPlayingDialog({ open = false }) {
+                    NowPlayingOverlay({ open = false }, visible = open) {
                         NowPlayingContent(PlaybackState(song = Song("fixture", "Evening stillness", "Sample artist")),
                             null, false, {}, {}, {}) {}
                     }

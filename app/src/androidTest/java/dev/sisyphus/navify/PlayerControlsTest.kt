@@ -81,7 +81,7 @@ class PlayerControlsTest {
         compose.setContent {
             MaterialTheme {
                 Text("Underlying library")
-                NowPlayingDialog({}) { Text("NOW PLAYING") }
+                NowPlayingOverlay({}) { Text("NOW PLAYING") }
             }
         }
         compose.onNodeWithTag("now-playing-sheet").assertIsDisplayed()

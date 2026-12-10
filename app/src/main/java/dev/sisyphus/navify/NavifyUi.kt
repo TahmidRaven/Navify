@@ -35,11 +35,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -52,9 +52,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.dismiss
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -232,9 +231,11 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
     LaunchedEffect(state.error) { state.error?.let { snackbar.showSnackbar(it); model.clearError() } }
     BackHandler(enabled = details && !showPlayer && !showQueue && !showSettings) { model.closeDetails() }
     val play: (List<Song>, Int, Boolean) -> Unit = { songs, index, shuffle ->
+        if (songs.isNotEmpty()) showPlayer = true
         playbackRequested(); model.play(songs, index, shuffle)
     }
-    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null),
+    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null)
+        .then(if (showPlayer && playback.song != null) Modifier.clearAndSetSemantics {} else Modifier),
         containerColor = Ink, snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
         Column {
             if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
@@ -249,7 +250,7 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
         }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (tab == "downloads") DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
+            if (tab == "downloads") DownloadsScreen(offline, { songs, index -> play(songs, index, false) },
                 model.offlineStore::pause, model.offlineStore::retry, model::removeDownload,
                 model.offlineStore::removeCollection, { wifi, limit -> model.offlineStore.configure(wifi, limit) })
             else if (details) DetailPage(state, playback, model, play)
@@ -271,7 +272,7 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
             }
         }
     }
-    if (showPlayer && playback.song != null) PlayerSheet(playback, state, model, onDismiss = { showPlayer = false },
+    PlayerSheet(playbackForPlayer(playback), state, model, visible = showPlayer && playback.song != null, onDismiss = { showPlayer = false },
         onQueue = { showPlayer = false; showQueue = true })
     if (showQueue) QueueSheet(playback, model, onDismiss = { showQueue = false })
     if (showSettings) SettingsSheet(state, model, onDismiss = { showSettings = false })
@@ -287,7 +288,8 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     val listening by model.listeningState.collectAsStateWithLifecycle()
     val updates by model.updateState.collectAsStateWithLifecycle()
     BackHandler(!showPlayer && !showQueue && !showListening, exit)
-    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null), containerColor = Ink, bottomBar = {
+    Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null)
+        .then(if (showPlayer && playback.song != null) Modifier.clearAndSetSemantics {} else Modifier), containerColor = Ink, bottomBar = {
         if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
     }) { padding ->
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(padding)) {
@@ -296,12 +298,12 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
                 IconButton(onClick = { showListening = true }) { Icon(NavifyIcons.Settings, "Offline settings") }
             }
             playback.error?.let { Text(it, color = Mint, modifier = Modifier.padding(horizontal = 22.dp)) }
-            DownloadsScreen(offline, { songs, index -> playbackRequested(); model.play(songs, index) },
+            DownloadsScreen(offline, { songs, index -> if (songs.isNotEmpty()) showPlayer = true; playbackRequested(); model.play(songs, index) },
                 model.offlineStore::pause, model.offlineStore::retry, model::removeDownload,
                 model.offlineStore::removeCollection, { wifi, limit -> model.offlineStore.configure(wifi, limit) })
         }
     }
-    if (showPlayer && playback.song != null) PlayerSheet(playback, library, model, { showPlayer = false }) { showPlayer = false; showQueue = true }
+    PlayerSheet(playbackForPlayer(playback), library, model, visible = showPlayer && playback.song != null, { showPlayer = false }) { showPlayer = false; showQueue = true }
     if (showQueue) QueueSheet(playback, model) { showQueue = false }
     if (showListening) ModalBottomSheet(onDismissRequest = { showListening = false }, containerColor = Surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(24.dp)) {
@@ -469,7 +471,7 @@ private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = 
 }
 
 @Composable
-private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Unit, toggle: () -> Unit, next: () -> Unit) {
+internal fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Unit, toggle: () -> Unit, next: () -> Unit) {
     val song = playback.song ?: return
     Column(Modifier.padding(horizontal = 10.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF23332E)).clickable(onClick = expand)) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -490,15 +492,17 @@ private fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Un
 
 @UnstableApi
 @Composable
-private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, onDismiss: () -> Unit, onQueue: () -> Unit) {
+private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: MusicViewModel, visible: Boolean, onDismiss: () -> Unit, onQueue: () -> Unit) {
     val song = playback.song ?: return
     val lyrics by model.lyrics.collectAsStateWithLifecycle()
     var expandedLyrics by rememberSaveable(song.id, song.offlineKey) { mutableStateOf(false) }
-    LaunchedEffect(song.id, song.offlineKey, library.account) { model.loadLyrics(song) }
+    LaunchedEffect(song.id, song.offlineKey, library.account, visible) {
+        if (visible) model.loadLyrics(song) else model.hideLyrics()
+    }
     DisposableEffect(model) { onDispose { model.hideLyrics() } }
     val currentLyrics = if (lyrics.songId == song.id) lyrics else LyricsState(song.id, loading = true)
     val retry = { model.loadLyrics(song, retry = true) }
-    NowPlayingDialog(onDismiss = { if (expandedLyrics) expandedLyrics = false else onDismiss() }, expanded = expandedLyrics) {
+    NowPlayingOverlay(onDismiss = { if (expandedLyrics) expandedLyrics = false else onDismiss() }, expanded = expandedLyrics, visible = visible) {
         if (expandedLyrics) {
             LyricsScreen(playback, currentLyrics, { expandedLyrics = false }, model::seekTo, retry,
                 modifier = Modifier.weight(1f)) {
@@ -508,18 +512,22 @@ private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: M
             NowPlayingContent(playback, model.songCover(song), library.favorites.any { it.id == song.id },
                 { model.toggleStar(song) }, model::seekTo, onQueue,
                 onDownload = if (library.account != null && song.offlineKey == null) ({ model.downloadSongs(listOf(song)) }) else null,
-                lyrics = currentLyrics, onExpandLyrics = { expandedLyrics = true }, onRetryLyrics = retry) {
+                lyrics = currentLyrics, onExpandLyrics = { expandedLyrics = true }) {
                 PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
             }
         }
     }
 }
 
+/** Warm the closed player even before the first selection, without loading lyrics. */
+private fun playbackForPlayer(playback: PlaybackState): PlaybackState =
+    if (playback.song != null) playback else playback.copy(song = Song("", "Nothing playing", ""))
+
 /** The actual popup body, also used by the isolated native appearance fixture. */
 @Composable
 internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favorite: Boolean,
     toggleFavorite: () -> Unit, seek: (Long) -> Unit, onQueue: () -> Unit, onDownload: (() -> Unit)? = null,
-    lyrics: LyricsState? = null, onExpandLyrics: (() -> Unit)? = null, onRetryLyrics: (() -> Unit)? = null,
+    lyrics: LyricsState? = null, onExpandLyrics: (() -> Unit)? = null,
     controls: @Composable () -> Unit) {
     val song = playback.song ?: return
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -530,7 +538,10 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
             Cover(coverUrl, song.album.ifBlank { song.title },
                 Modifier.fillMaxWidth().height(artworkHeight).testTag("now-playing-artwork"), radius = 18)
         }
-        Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (lyrics != null && onExpandLyrics != null) {
+            CurrentLyricLine(lyrics, playback.positionMs, onExpandLyrics)
+        }
+        Row(Modifier.fillMaxWidth().padding(top = if (lyrics != null && onExpandLyrics != null) 8.dp else 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(song.title, fontSize = 23.sp, fontWeight = FontWeight.Medium, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, lineHeight = 28.sp)
@@ -563,10 +574,6 @@ internal fun NowPlayingContent(playback: PlaybackState, coverUrl: String?, favor
                 Icon(NavifyIcons.Download, null, Modifier.size(19.dp))
                 Spacer(Modifier.width(8.dp)); Text("Download", fontSize = 13.sp, fontWeight = FontWeight.Normal)
             }
-        }
-        if (lyrics != null && onExpandLyrics != null) {
-            Spacer(Modifier.height(16.dp))
-            LyricsCard(lyrics, playback.positionMs, onExpandLyrics, onRetryLyrics ?: {})
         }
     }
 }
@@ -603,18 +610,15 @@ internal fun NowPlayingSeekBar(value: Float, onValueChange: (Float) -> Unit, onV
 }
 
 @Composable
-internal fun NowPlayingDialog(onDismiss: () -> Unit, expanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    // Material's modal sheet waits for a spring animation before onDismissRequest.
-    // A native dialog keeps playback service-owned and returns input to the library
-    // immediately, without an extra platform window animation on either transition.
+internal fun NowPlayingOverlay(onDismiss: () -> Unit, expanded: Boolean = false, visible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    // Stay in the activity's existing window: constructing a separate Dialog window
+    // on tap delays its first frame even when window animations are disabled.
     val height = LocalConfiguration.current.screenHeightDp.dp * 0.94f
     val threshold = with(LocalDensity.current) { 48.dp.toPx() }
     val dismissNow by rememberUpdatedState(onDismiss)
-    Dialog(onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setWindowAnimations(0); window?.setDimAmount(0f) }
-        Box(Modifier.fillMaxSize()) {
+    BackHandler(enabled = visible, onBack = onDismiss)
+    Layout(modifier = Modifier.fillMaxSize().then(if (visible) Modifier else Modifier.clearAndSetSemantics {}), content = {
+        Box(Modifier.fillMaxSize().testTag("now-playing-overlay").semantics { paneTitle = "Now playing" }) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
                 .clickable { dismissNow() }.semantics { contentDescription = "Close player" })
             androidx.compose.material3.Surface(
@@ -635,6 +639,13 @@ internal fun NowPlayingDialog(onDismiss: () -> Unit, expanded: Boolean = false, 
                     content()
                 }
             }
+        }
+    }) { measurables, constraints ->
+        val player = measurables.single().measure(constraints)
+        layout(player.width, player.height) {
+            // Precompose and measure while closed, but do not draw, expose semantics
+            // or receive touches until requested. Opening only places cached content.
+            if (visible) player.placeRelative(0, 0)
         }
     }
 }

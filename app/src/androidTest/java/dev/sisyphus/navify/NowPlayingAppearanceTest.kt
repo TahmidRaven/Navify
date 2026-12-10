@@ -99,7 +99,7 @@ class NowPlayingAppearanceTest {
                         Text("Your playlists", color = Color.White)
                         Text("Locally generated preview · no server connection", color = Color.White)
                     }
-                    NowPlayingDialog({}) {
+                    NowPlayingOverlay({}) {
                         NowPlayingContent(playback, null, true, {}, {}, {}, onDownload = {}) {
                             PlayerControls(playback, {}, {}, {}, {}, {})
                         }
@@ -197,7 +197,7 @@ class NowPlayingAppearanceTest {
         // PixelCopy the actual dialog window: a whole-display capture can race
         // the dialog surface and show only the blurred activity underneath it.
         val screenshot = when (name) {
-            "now-playing-native" -> compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+            "now-playing-native" -> compose.onNodeWithTag("now-playing-overlay").captureToImage().asAndroidBitmap()
             "downloads-native", "listening-native", "updates-native" -> compose.onRoot().captureToImage().asAndroidBitmap()
             else -> instrumentation.uiAutomation.takeScreenshot()
         }

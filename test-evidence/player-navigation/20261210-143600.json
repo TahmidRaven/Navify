@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "class": "dev.sisyphus.navify.PlayerOpeningTest,dev.sisyphus.navify.PlayerNavigationTest,dev.sisyphus.navify.LyricsUiTest",
+  "device": "Navify_Visual_API36",
+  "physical_phone_tested": false,
+  "log": "T:\\CODE\\Navify\\test-evidence\\player-navigation\\20261210-143600.txt",
+  "tests": 8,
+  "app_sha256": "bb4e6b3cb2dc8b2d3038f87e1cd5d6595740a4466a24aa3649de15da140c504b",
+  "test_apk_sha256": "38c2a24a34e4b1781795e33faa47bfb3949a17c0996cd321794638dbe60659ea",
+  "native_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\lyrics-native-20261210-143600.png",
+  "native_compact_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\compact-lyrics-native-20261210-143600.png"
+}
