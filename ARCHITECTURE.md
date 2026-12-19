@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.5.1**, Android version code **11**. Settings reads
+Current version: **v0.6.0**, Android version code **12**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -31,8 +31,8 @@ available until explicitly removed or the app is uninstalled/cleared.
 
 UI startup can open Downloads without authentication and avoids a saved-account
 ping when complete local audio exists. Online reconnection remains explicit in
-that case. Playback queues remain service-owned but are not restored after process
-death; persisted download collections can start a new offline queue.
+that case. Playback queues remain service-owned. The v0.6.0 checkpoint feature
+below adds paused restoration; persisted download collections can also start a new queue.
 
 ### Listening reporting (v0.3.0)
 
@@ -130,6 +130,8 @@ and does not certify latency on a physical phone.
 - `PlaybackService.kt`: foreground media service, ExoPlayer, audio focus, network
   wake mode, headphone-disconnect handling, trusted media controller connections,
   media notification and lock-screen integration. It does not own UI state.
+- `PlaybackCheckpoint.kt` / `PlaybackResume.kt`: credential-free metadata allowlist,
+  private checkpoint storage, service-owned sampling and guarded paused restoration.
 - `MusicViewModel.kt`: loads library data, manages the app's media controller,
   translates failures into safe messages, and exposes state flows to Compose.
 - `NavifyUi.kt`: login, library, search, details, now playing, queue and connection
@@ -154,6 +156,39 @@ and does not certify latency on a physical phone.
   certificate checks, scoped read-only FileProvider URI and explicit system
   settings/installer handoff after user confirmation. Android independently
   validates the install; no app self-replacement or shell/root install is used.
+
+## v0.6.0 playback restoration
+
+The service records the ordered queue (including duplicates), opaque account owner
+per track, track metadata/offline identity, selected index, position, shuffle flag
+and repeat mode. SharedPreferences applies each snapshot atomically, with async
+disk writes. Queue JSON changes only when queue metadata/order changes; position
+is sampled every five seconds and flushed on player events/service destruction.
+An abrupt kill or power loss can lose recent unsynced progress. Empty service startup
+does not erase a checkpoint; explicit Stop, queue clearing and sign-out do.
+
+`MusicViewModel` restores only into an empty service player, checking login generation
+and playback requests again after suspending local-file resolution. A user-selected
+queue or existing background playback wins. Each item resolves to verified completed
+local audio from its original owner or a freshly built stream using matching account
+credentials. Session-only accounts must sign in again. Removed offline items or
+unavailable credentials defer the whole restore rather than change queue indices.
+Changing LAN/Tailscale routes does not merge owner identities. Downloaded items
+never acquire a network fallback.
+
+Restoration does not prepare audio, contact the stream endpoint or autoplay; Play
+uses the normal service path. Credentials remain in memory/the Keystore vault;
+neither stream URLs nor authenticated artwork URLs enter checkpoint storage.
+Shuffle/repeat settings survive, but the randomized future shuffle permutation and
+partial listening-report qualification are not restored. This is playback resume,
+not arbitrary navigation/scroll-state persistence or notification-only cold resume.
+
+Verified with 74 JVM and 53 native API-36 tests on `Navify_Visual_API36`, including
+real controller/ViewModel restoration and screen-off playback. Evidence:
+`test-evidence/player-navigation/20261219-145734.json`. The controller may publish
+metadata before its seek acknowledgement; native tests await the full restored
+state, not merely the selected title. Full process-death/reboot and physical-phone
+acceptance remain separate checks.
 
 ## v0.4.0 update boundary
 
@@ -304,6 +339,7 @@ latency numbers or a complete diagnosis of GPU blur, artwork or network bufferin
 Offline downloads are included in v0.2.0, with 32 JVM, 21 native and 6 appearance
 tests passing against the same APK. Real phone, storage exhaustion, metered network
 transitions and older Android restart scheduling still need device acceptance.
-No durable playback-queue restoration, Android Auto or playlist editing yet.
+Versions through v0.5.1 have no durable playback-queue restoration; the v0.6.0
+implementation above still needs phone acceptance. No Android Auto or playlist editing yet.
 A native foreground service is not a promise to override
 every Android battery policy or keep a separately installed VPN alive.

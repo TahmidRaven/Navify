@@ -1,13 +1,19 @@
 # Navify iterations
 
-Current release: **v0.5.1 / code 11**. One synced lyric line below artwork opens
-the expanded follow/tap-to-seek view. A precomposed activity-window player avoids
-window creation on tap; selected tracks appear before queue/service preparation.
-Passed 70 JVM and 46 native API-36 tests, with reviewed native captures. The
-real-frame opening fixture measured 37 ms; physical-phone latency is not implied.
-Native playback, downloads, reporting and opt-in app updates are preserved. Phone
-latency/live-provider acceptance remains pending; historical iteration test counts
-below must not be used to certify this build.
+Current version: **v0.6.0 / code 12**. Hour-aware long-audio timestamps and paused
+queue/track/position restoration. Native playback, compact lyrics, downloads,
+reporting and opt-in app updates are preserved. Passed 74 JVM and 53 native API-36
+tests with reviewed APK-bound captures. Phone restart/resume, latency and
+live-provider acceptance remain pending.
+Historical iteration test counts below must not be used to certify this build.
+
+## v0.6.0 — long audio and paused resume
+
+- Hour-aware timestamps, preserving `m:ss` below an hour.
+- Service-owned metadata checkpoints and paused queue/track/position restoration,
+  including shuffle/repeat settings, matching-login and completed-offline resolution.
+- Never persist signed URLs/credentials or replace a live/newly selected queue.
+- Stop/sign-out clears resumption; phone process-death/reboot acceptance pending.
 
 ## v0.1.0 — Native streaming foundation
 
@@ -134,7 +140,8 @@ built-in downloading/Downtify integration, or changes to the real server/library
 ## Later iterations — not yet implemented
 
 - Automatic cache management, smart downloads and broader offline synchronization.
-- Queue/session restoration after process death or phone restart.
+- Physical-phone acceptance for queue/session restoration after
+  process death or phone restart; notification-only cold resume remains future work.
 - Playlist editing and more detailed library filters.
 - Full in-app listening statistics and richer history visualization.
 - Android Auto, widgets and additional personalization.

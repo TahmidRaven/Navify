@@ -2,13 +2,10 @@ package dev.sisyphus.navify
 
 import android.app.Application
 import android.content.ComponentName
-import android.net.Uri
-import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -37,6 +34,8 @@ import kotlinx.coroutines.sync.withLock
 @UnstableApi
 class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val vault = AccountVault(application)
+    private val resumeStore = PlaybackResumeStore(application)
+    private var restoreJob: Job? = null
     internal val offlineStore = OfflineLibrary.get(application)
     internal val offline = offlineStore.state
     internal val listeningReports = ListeningReports.get(application)
@@ -54,6 +53,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var playbackRequest = 0
     private var preparingRequest: Int? = null
     private var controller: MediaController? = null
+    private var clearQueueOnConnect = false
     private val controllerReady = CompletableDeferred<MediaController>()
     private var searchJob: Job? = null
     private var detailJob: Job? = null
@@ -84,6 +84,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         controllerFuture.addListener({
             try {
                 controller = controllerFuture.get().also { it.addListener(listener) }
+                if (clearQueueOnConnect) {
+                    controller!!.run { stop(); clearMediaItems() }
+                    clearQueueOnConnect = false
+                }
                 controllerReady.complete(controller!!)
                 updatePlayback()
             } catch (_: Exception) {
@@ -96,7 +100,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val saved = withContext(Dispatchers.IO) { vaultLock.withLock { vault.load() } }
                 if (sessionGeneration != 0) return@launch
                 savedAccount = saved
-                if (saved == null) _library.update { it.copy(connecting = false) }
+                if (saved == null) {
+                    _library.update { it.copy(connecting = false) }
+                    restorePlayback(null)
+                }
                 else {
                     _library.update { it.copy(savedLoginAvailable = true, savedLoginLabel = "${saved.username} · ${saved.server}",
                         savedLoginServer = saved.server) }
@@ -104,11 +111,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     if (sessionGeneration != 0) return@launch
                     if (local.entries.any { it.ready }) _library.update { it.copy(connecting = false) }
                     else connect(saved, LoginPersistence.RESTORE)
+                    restorePlayback(saved)
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
-                if (sessionGeneration == 0) _library.update { it.copy(connecting = false,
-                    error = "The saved login could not be opened securely. Please sign in again.") }
+                if (sessionGeneration == 0) {
+                    _library.update { it.copy(connecting = false,
+                        error = "The saved login could not be opened securely. Please sign in again.") }
+                    restorePlayback(null)
+                }
             }
         }
     }
@@ -142,6 +153,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 lyricsLoader.clear()
                 offlineStore.signedIn(normalized)
                 listeningReports.signedIn(normalized)
+                restorePlayback(normalized)
                 _library.value = LibraryState(account = normalized, loading = true,
                     savedLoginAvailable = retained != null, savedLoginServer = retained?.server.orEmpty(),
                     savedLoginLabel = retained?.let { "${it.username} · ${it.server}" }.orEmpty())
@@ -250,6 +262,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val client = api
         val owner = _library.value.account?.let(::offlineOwner)
         val request = ++playbackRequest
+        restoreJob?.cancel()
         mixJob?.cancel()
         mixJob = null
         preparingRequest = request
@@ -331,7 +344,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun stopPlayback() {
         playbackRequest++
+        restoreJob?.cancel()
+        resumeStore.clear()
         preparingRequest = null
+        if (controller == null) clearQueueOnConnect = true
         controller?.run { stop(); clearMediaItems() }
         if (controller == null) _playback.value = PlaybackState() else updatePlayback()
     }
@@ -386,7 +402,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun logout() {
         sessionGeneration++
         playbackRequest++
+        restoreJob?.cancel()
+        resumeStore.clear()
         preparingRequest = null
+        if (controller == null) clearQueueOnConnect = true
         api = null
         lyricsLoader.clear()
         offlineStore.signedOut()
@@ -418,20 +437,29 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         super.onCleared()
     }
 
-    private fun Song.mediaItem(client: NavidromeApi): MediaItem = MediaItem.Builder()
-        .setMediaId(id).setUri(client.stream(this))
-        .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
-            .setArtworkUri(client.cover(coverArt)?.let(Uri::parse))
-            .setExtras(Bundle().apply {
-                putInt("duration_seconds", duration); putString("cover_id", coverArt)
-                putString(PlaybackListeningTracker.OWNER_EXTRA, client.ownerKey)
-            }).build())
-        .build()
-
-    private fun MediaItem.song(): Song = Song(mediaId, mediaMetadata.title?.toString().orEmpty(),
-        mediaMetadata.artist?.toString().orEmpty(), mediaMetadata.albumTitle?.toString().orEmpty(),
-        mediaMetadata.extras?.getString("cover_id"), mediaMetadata.extras?.getInt("duration_seconds") ?: 0,
-        offlineKey = mediaMetadata.extras?.getString("offline_key"))
+    private fun restorePlayback(account: Account?) {
+        // A selection already made in this ViewModel takes priority over startup restoration.
+        if (playbackRequest != 0) return
+        restoreJob?.cancel()
+        val generation = sessionGeneration
+        restoreJob = viewModelScope.launch {
+            try {
+                val checkpoint = withContext(Dispatchers.IO) { resumeStore.load() } ?: return@launch
+                val player = controllerReady.await()
+                val client = account?.let(::NavidromeApi)
+                val restored = restorePlaybackCheckpoint(player, checkpoint,
+                    canRestore = { playbackRequest == 0 && generation == sessionGeneration }) { track ->
+                    val key = offlineStore.playableKey(track.song, track.owner)
+                    when {
+                        key != null && offlineStore.ownerFor(key) == track.owner -> offlineStore.mediaItem(track.song, key, track.owner)
+                        else -> track.streamingItem(client)
+                    }
+                }
+                if (restored) updatePlayback()
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { /* A stale checkpoint must not block login or new playback. */ }
+        }
+    }
 
     private fun userMessage(error: Exception): String = when (error) {
         is NavidromeException, is IllegalArgumentException -> error.message ?: "Could not complete the request."

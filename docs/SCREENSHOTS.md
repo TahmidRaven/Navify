@@ -1,5 +1,28 @@
 # Navify screenshots
 
+## 0.6.0 — Long-audio timestamps and paused resume
+
+<img src="images/0.6.0/long-audio-native-20261219-145734.png" alt="Native Navify 0.6.0 paused sample player showing 1:00:00 elapsed of 2:00:00" width="320">
+
+[Compact lyrics](../design/lyrics/compact-lyrics-native-20261219-145734.png) ·
+[Expanded lyrics](../design/lyrics/lyrics-native-20261219-145734.png)
+
+These visually reviewed native activity-overlay captures use synthetic track
+metadata, original sample lyrics and fallback artwork on `Navify_Visual_API36`.
+They are not HTML mockups, live-library captures or phone certification. The
+long-audio fixture is paused and omits the optional Download action; the separate
+compact-lyrics fixture verifies that action remains present. Empty backdrop areas
+belong to the isolated fixture, not the real library.
+
+**74 JVM and 53 native API-36 tests passed**, including `59:59` → `1:00:00`, a
+two-hour duration, seeking below an hour in expanded lyrics and paused online/
+offline restoration. APK-bound evidence:
+`test-evidence/player-navigation/20261219-145734.json`. APK SHA-256:
+`6f61fc127947908b9dbb47c061a851c31c3c6ff184112e7bfab16085ab82f2ec`.
+Player/store recreation is tested; full OS process-death/reboot, OEM behavior and
+physical-phone restart/resume still need acceptance. Older images below retain
+their historical version and do not certify this APK.
+
 ## 0.5.1 — Compact lyrics and retained player overlay
 
 <img src="../design/lyrics/compact-lyrics-native-20261210-144125.png" alt="Native Navify 0.5.1 player with one lyric line directly under artwork and original sample text" width="320">

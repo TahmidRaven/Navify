@@ -68,5 +68,8 @@ data class PlaybackState(
 
 fun formatDuration(seconds: Long): String {
     val safe = seconds.coerceAtLeast(0)
-    return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
+    val minutes = safe / 60
+    val remainder = (safe % 60).toString().padStart(2, '0')
+    return if (safe < 3600) "$minutes:$remainder"
+    else "${safe / 3600}:${(minutes % 60).toString().padStart(2, '0')}:$remainder"
 }

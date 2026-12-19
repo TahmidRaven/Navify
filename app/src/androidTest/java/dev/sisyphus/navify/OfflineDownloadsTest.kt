@@ -152,6 +152,9 @@ class OfflineDownloadsTest {
             // A recreated ViewModel must expose saved login without pinging the stopped server
             // when complete local audio is present. It can start an offline queue immediately.
             AccountVault(context).save(account)
+            PlaybackResumeStore(context).save(PlaybackCheckpoint(tracks.map {
+                ResumeTrack(it.owner, it.song.copy(offlineKey = it.key))
+            }, 1, 500, true, Player.REPEAT_MODE_ONE))
             lateinit var startup: MusicViewModel
             val viewModels = androidx.lifecycle.ViewModelStore()
             main { startup = MusicViewModel(context.applicationContext as android.app.Application); viewModels.put("offline-startup", startup) }
@@ -159,6 +162,15 @@ class OfflineDownloadsTest {
             assertNull(startup.library.value.account)
             assertTrue(startup.library.value.savedLoginAvailable)
             assertNull(startup.library.value.error)
+            await("Startup must restore the checkpoint using local audio with the server stopped") {
+                startup.playback.value.song?.id == tracks[1].song.id
+            }
+            assertEquals(500L, startup.playback.value.positionMs)
+            assertEquals(1, startup.playback.value.queueIndex)
+            assertEquals(3, startup.playback.value.queue.size)
+            assertTrue(startup.playback.value.shuffle)
+            assertEquals(Player.REPEAT_MODE_ONE, startup.playback.value.repeatMode)
+            assertFalse(startup.playback.value.wantsPlayback)
             main { viewModels.clear() }
             AccountVault(context).clear()
             shell("cmd connectivity airplane-mode enable")

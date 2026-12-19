@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 — 2026-12-19
+
+- Show `h:mm:ss` only at one hour and above; retain `m:ss` for shorter timestamps.
+- Checkpoint service-owned queue metadata, current track/position, shuffle and repeat
+  every five seconds and on player changes. Restore paused on app reopening without
+  replacing active playback or a newer selection.
+- Resolve original-owner downloads or matching login credentials afresh; never
+  persist authenticated media/artwork URLs. Session-only online playback needs
+  sign-in again. Explicit Stop/sign-out clears the checkpoint.
+- Add timestamp boundary, checkpoint codec and native player/store restoration tests.
+- Pass 74 JVM and 53 native API-36 tests, including account-scoped online and
+  downloaded ViewModel restoration, hour-aware UI labels and screen-off playback.
+  Wait for the complete controller state in the native resume test: metadata may
+  arrive before the remote seek acknowledgement. Keep reviewed APK-bound captures.
+- Preserve the v0.5.1 signing identity; increment Android version code to 12 for
+  in-place updates. Physical-phone process-death/reboot acceptance remains pending.
+
 ## 0.5.1 — 2026-12-10
 
 - Replace the bottom lyrics preview card with one synced line immediately below

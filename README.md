@@ -3,8 +3,8 @@
 **Your server. Your soundtrack.** A native Android music client for your
 self-hosted [Navidrome](https://www.navidrome.org/) library—not a browser player.
 
-**[Download v0.5.1 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.5.1/Navify-0.5.1-debug.apk)**
-· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.1)
+**[Download v0.6.0 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.6.0/Navify-0.6.0-debug.apk)**
+· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.0)
 · [All releases](https://github.com/TahmidRaven/Navify/releases)
 
 Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
@@ -20,12 +20,29 @@ Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
 The personal APK includes convenience server-address presets, **not a username or
 password**. You still need your own authorized account and network access.
 
-<img src="design/lyrics/compact-lyrics-native-20261210-144125.png" alt="Navify player with a single synced lyric directly below artwork and playback controls" width="280">
+<img src="docs/images/0.6.0/long-audio-native-20261219-145734.png" alt="Navify 0.6.0 paused player showing 1:00:00 elapsed of 2:00:00 with sample metadata" width="280">
 
-Actual Android activity-overlay capture with original sample lyrics, not a mockup.
+Actual Android activity-overlay capture with sample metadata/lyrics, not a mockup.
 [Capture details](docs/SCREENSHOTS.md). Physical-phone acceptance is still pending.
 
-## Compact lyrics & faster player opening — 0.5.1
+## Long audio & resume — 0.6.0
+
+- Timestamps stay `m:ss` below an hour and switch to `h:mm:ss` at `1:00:00`.
+- Reopening restores the last queue, selected track, position, shuffle and repeat,
+  **paused**. Tap Play to resume. Active background playback is left alone.
+- The audio service checkpoints every five seconds and on playback changes, even
+  with the screen off. An abrupt kill can lose the latest few seconds.
+- Online queues require the original saved login or signing in again. Fully
+  downloaded queues can restore without login; unavailable queue items defer restore.
+  Explicit Stop/sign-out clears the checkpoint. No credentials or signed URLs are
+  added to playback storage.
+
+Install over your existing app without uninstalling. Only playback saved by 0.6.0
+or later can restore; older versions did not save checkpoints. Physical-phone
+restart/resume still needs acceptance. **74 JVM and 53 native API-36 tests passed**;
+the APK retains the v0.5.1 signing identity (0.6.0 / version code 12).
+
+## Compact lyrics & faster player opening — historical 0.5.1
 
 This build replaces the bottom lyrics card with **one current synced line
 directly beneath the artwork**. Tap it to open the existing expanded lyrics view;
@@ -78,6 +95,7 @@ install it over your existing app without uninstalling to retain app data.
 - Browse playlists, albums, search, favorites and cover art.
 - Server-provided synced/plain lyrics, auto-follow/manual scrolling and tap-to-seek.
 - Native queue, shuffle, repeat, notification and lock-screen controls.
+- Resume the last queue and position, paused; hour-aware long-audio timestamps.
 - Download songs and collections; play completed downloads without a server login.
 - Report qualified online/offline listens to Navidrome's existing counts/history.
 - Check GitHub releases in-app and download updates when you choose.
@@ -148,7 +166,8 @@ no client idempotency key.
   and current signing certificate are checked before installer handoff. Android
   performs its own final installation/signature checks.
 - **Installing stops playback and restarts Navify.** Same-key upgrades keep login,
-  music downloads and preferences. The live queue is not restored.
+  music downloads and preferences. Version 0.6.0 adds paused queue restoration from
+  checkpoints saved by 0.6.0 or later; updating from older versions starts without one.
 - Save login is optional and defaults off. Saved credentials use Android Keystore;
   session-only login is not persisted. Backups are disabled.
 - HTTP is not encrypted by Navify. Use HTTPS or a trusted LAN/encrypted VPN.
@@ -194,9 +213,11 @@ signing key for in-place updates. This personal debug APK is not a Play Store bu
 <details>
 <summary><strong>Testing, limitations & version history</strong></summary>
 
-**v0.5.1: 70 JVM and 46 native API-36 tests passed.** The reviewed lyrics capture
-and test evidence match the published APK. Checksums and signature details are
-attached to the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.5.1).
+**v0.6.0: 74 JVM and 53 native API-36 tests passed.** Coverage includes service
+checkpoint sampling, paused player/store recreation, matching-account online and
+offline ViewModel restoration, hour-aware player/lyrics labels and existing
+screen-off playback. [APK-bound evidence](test-evidence/player-navigation/20261219-145734.json).
+Checksums and signature details accompany the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.0).
 
 Native coverage includes screen-off queue advancement, airplane-mode downloaded
 playback, listening-report retry/account isolation, update consent, APK identity
@@ -205,8 +226,9 @@ servers, never the real Navidrome library.
 
 **Still needs acceptance:** physical phones/OEM battery and VPN behavior, older
 Android, full installer-based future-version replacement, a real 24-hour update
-cycle, and storage/metered-network edge cases. Playback-queue restoration after
-process death is not implemented. Emulator results are not phone certification.
+cycle, and storage/metered-network edge cases. The new paused queue
+restoration also needs phone restart/force-stop acceptance. Emulator results are
+not phone certification.
 
 - [Device checklist and test commands](DEVICE_TESTING.md)
 - [Changelog](CHANGELOG.md) and [roadmap](ROADMAP.md)

@@ -232,7 +232,12 @@ class NavidromeApiTest {
 
     @Test fun `duration labels handle short and invalid durations`() {
         assertEquals("0:00", formatDuration(-1))
+        assertEquals("0:00", formatDuration(0))
         assertEquals("2:48", formatDuration(168))
-        assertEquals("61:01", formatDuration(3661))
+        assertEquals("59:59", formatDuration(3599))
+        assertEquals("1:00:00", formatDuration(3600))
+        assertEquals("1:01:01", formatDuration(3661))
+        assertEquals("12:05:09", formatDuration(43509))
+        assertEquals("100:00:00", formatDuration(360000))
     }
 }

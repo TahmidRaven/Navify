@@ -41,11 +41,11 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.5.1 (version code 11) — compact lyrics and faster opening.**
-One synced lyric line below artwork opens expanded lyrics. The retained player
-overlay and immediate selected-song feedback avoid waiting for window creation
-or queue preparation. Verified with **70 JVM and 46 native API-36 tests**;
-the real-frame opening fixture measured 37 ms, not a phone-performance guarantee.
+**Current version: v0.6.0 (version code 12) — long audio and paused resume.**
+Timestamps use hours only when needed. Reopening restores the last queue, track and
+position paused, with matching-login or completed-offline resolution. **74 JVM and
+53 native API-36 tests passed**; phone restart/resume still needs acceptance. Compact lyrics,
+the retained player overlay and immediate selected-song feedback are preserved.
 Get the verified APK from GitHub Releases. Install over the existing app, without
 uninstalling. Manual and optional daily update checking remain available.
 Qualified listening reports and offline playback are preserved.
@@ -90,7 +90,21 @@ The connection/login scope carried forward from v0.1.1 is:
 
 See [ROADMAP.md](../ROADMAP.md) for scope and [ARCHITECTURE.md](../ARCHITECTURE.md) for
 ownership and security boundaries. Offline downloads are included in v0.2.0;
-restoring the previous playback queue after process death is not implemented.
+versions through v0.5.1 do not restore the previous playback queue after process death.
+
+### v0.6.0 playback resume
+
+Navify checkpoints the last queue, track, position, shuffle and
+repeat inside the audio service, every five seconds and on playback changes. On
+reopening, the queue restores **paused**; press Play to continue. Existing live
+playback is not interrupted. Recent progress can be lost on abrupt process death.
+Online audio needs the original saved login or a fresh matching sign-in. Completed
+downloads restore offline without a login; missing items defer the complete queue
+rather than silently skip songs. Stop/sign-out clears the checkpoint. Only track
+metadata and opaque owner IDs are stored, not authenticated URLs or credentials.
+Timestamps now use `h:mm:ss` from one hour onward, retaining `m:ss` below an hour.
+Only 0.6.0 and later save these checkpoints; earlier versions have nothing to migrate.
+Physical-phone acceptance remains pending.
 
 ## Offline downloads — v0.2.0
 
@@ -180,8 +194,9 @@ tests pass; actual Android captures are reviewed below. Phone acceptance is sepa
   Android's installer. Android may first ask you to allow updates from Navify;
   return and tap Install again after granting permission. Nothing installs silently.
 - Same-package/same-key upgrades keep encrypted login, downloaded music and app
-  preferences. **Installing stops playback and restarts the app**; the live queue
-  is not restored. Do not uninstall the old app to update it.
+  preferences. **Installing stops playback and restarts the app**. Version 0.6.0
+  adds paused restoration from checkpoints saved by 0.6.0 or later; older versions
+  have no checkpoint to migrate. Do not uninstall the old app to update it.
 - The updater never uses Navidrome credentials. GitHub receives a normal public
   HTTPS request (including your network IP); no token, personal server URL, account
   details or device identifier is attached. Anonymous GitHub rate limits apply;

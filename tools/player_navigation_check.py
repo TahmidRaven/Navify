@@ -58,7 +58,7 @@ def main():
     passed = result.returncode == 0 and 'OK (' in output and 'FAILURES!!!' not in output
     count = re.search(r'OK \((\d+) tests?\)', output)
     if args.all:
-        passed = passed and count is not None and int(count.group(1)) == 46
+        passed = passed and count is not None and int(count.group(1)) == 53
     report = {'passed': passed, 'class': 'all' if args.all else args.class_name, 'device': 'Navify_Visual_API36',
               'physical_phone_tested': False, 'log': str(log),
               'tests': int(count.group(1)) if count else None,
@@ -73,6 +73,11 @@ def main():
         pulled = command('pull', '/sdcard/Android/data/dev.sisyphus.navify/files/compact-lyrics-native.png', str(compact))
         assert pulled.returncode == 0, pulled.stderr
         report['native_compact_lyrics_capture'] = str(compact)
+        long_audio = ROOT / 'docs' / 'images' / '0.6.0' / f'long-audio-native-{stamp}.png'
+        long_audio.parent.mkdir(parents=True, exist_ok=True)
+        pulled = command('pull', '/sdcard/Android/data/dev.sisyphus.navify/files/long-audio-native.png', str(long_audio))
+        assert pulled.returncode == 0, pulled.stderr
+        report['native_long_audio_capture'] = str(long_audio)
     (directory / f'{stamp}.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     print(output.encode('ascii', 'backslashreplace').decode(), flush=True)
     print('PLAYER_REGRESSION_RESULT', json.dumps(report), flush=True)

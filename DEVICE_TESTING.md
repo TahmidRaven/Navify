@@ -4,6 +4,36 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
+## v0.6.0 long audio and playback resume
+
+**74 JVM and all 53 native API-36 tests passed** on `Navify_Visual_API36`.
+Evidence: `test-evidence/player-navigation/20261219-145734.json`.
+APK SHA-256: `6f61fc127947908b9dbb47c061a851c31c3c6ff184112e7bfab16085ab82f2ec`.
+The native tests cover independent five-second sampling, player/store recreation,
+matching-account online and offline ViewModel restoration, long-audio UI labels,
+and existing screen-off queue advancement. The online test waits for both metadata
+and position because MediaController can deliver the seek acknowledgement later.
+These are not full OS process-death/reboot or physical-phone tests.
+
+1. Check `59:59` → `1:00:00`, multi-hour duration/seek labels, expanded lyrics and
+   short tracks retaining `m:ss`.
+2. With a saved login, play a later item in a queue and seek beyond an hour. Pause,
+   reopen after process death and reboot; verify song, queue, position, shuffle and
+   repeat. Reopening must not autoplay. Tap Play and check playback/advancement.
+3. While playing with the screen off, wait over five seconds before force-stopping
+   the app. Reopen and verify progress is within the checkpoint interval (recent
+   async disk writes can be lost). An ordinary UI close must not pause live audio.
+4. Repeat with fully downloaded audio while offline and with no saved login.
+   Session-only online queues need the original account to sign in again; another
+   account/route must never authenticate the old queue. Missing downloads defer restore.
+5. Start another track during startup: it must win over a pending restore. Explicit
+   Stop/sign-out must not resurrect the old queue after reopening.
+6. Upgrade acceptance applies only once a checkpoint-enabled build has saved state;
+   older published versions have no checkpoint to migrate. Keep app data/signing key.
+
+Native fixtures recreate the player/store and use synthetic metadata, not a real
+music server. They do not alone establish full process-death/reboot or phone behavior.
+
 ## v0.5.1 compact lyrics and opening latency
 
 The player now places a single synced lyric line directly under artwork. Tap it

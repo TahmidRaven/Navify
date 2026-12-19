@@ -161,6 +161,37 @@ class LyricsUiTest {
         compose.onNodeWithText("NAVIFY · NOW PLAYING").assertIsDisplayed()
     }
 
+    @Test fun longAudioTimestampsSwitchIndependentlyAtOneHourInPlayerAndLyrics() {
+        val position = mutableStateOf(3_599_000L)
+        val longSong = song.copy(title = "A longer journey", duration = 7200)
+        compose.setContent {
+            MaterialTheme(colorScheme = NavifyColors) {
+                var expanded by remember { mutableStateOf(false) }
+                val playback = PlaybackState(song = longSong, positionMs = position.value, durationMs = 7_200_000)
+                NowPlayingOverlay({}, expanded = expanded) {
+                    if (expanded) LyricsScreen(playback, LyricsState(song.id, lyrics = lyrics), { expanded = false }, {}, {},
+                        Modifier.weight(1f)) { PlayerControls(playback, {}, {}, {}, {}, {}) }
+                    else NowPlayingContent(playback, null, false, {}, {}, {},
+                        lyrics = LyricsState(song.id, lyrics = lyrics), onExpandLyrics = { expanded = true }) {
+                        PlayerControls(playback, {}, {}, {}, {}, {})
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText("59:59").assertIsDisplayed()
+        compose.onNodeWithText("2:00:00").assertIsDisplayed()
+        compose.runOnIdle { position.value = 3_600_000 }
+        compose.onNodeWithText("1:00:00").assertIsDisplayed()
+        compose.onNodeWithText("59:59").assertDoesNotExist()
+        capture("long-audio-native.png")
+        compose.onNodeWithTag("current-lyric-line").performClick()
+        compose.onNodeWithText("1:00:00").assertIsDisplayed()
+        compose.onNodeWithText("2:00:00").assertIsDisplayed()
+        compose.runOnIdle { position.value = 180_000 }
+        compose.onNodeWithText("3:00").assertIsDisplayed()
+        compose.onNodeWithText("2:00:00").assertIsDisplayed()
+    }
+
     private fun capture(name: String) {
         compose.waitForIdle()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
