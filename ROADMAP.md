@@ -1,11 +1,20 @@
 # Navify iterations
 
-Current version: **v0.6.0 / code 12**. Hour-aware long-audio timestamps and paused
-queue/track/position restoration. Native playback, compact lyrics, downloads,
-reporting and opt-in app updates are preserved. Passed 74 JVM and 53 native API-36
-tests with reviewed APK-bound captures. Phone restart/resume, latency and
-live-provider acceptance remain pending.
+Current version: **v0.6.1 / code 13**. Hold Next/Previous to seek and tap to skip.
+Hour-aware timestamps, paused queue restoration, native playback, compact lyrics,
+downloads, reporting and opt-in app updates are preserved. Passed 76 JVM and 62
+native API-36 tests against the combined branding/hold-to-seek build, with reviewed
+APK-bound captures. Phone gestures/restart/resume and live-provider acceptance remain pending.
 Historical iteration test counts below must not be used to certify this build.
+
+## v0.6.1 — hold to seek
+
+- Repeated seeks on long press, without changing short-tap track navigation.
+- Live-controller position, bounds/overflow safety, cancellation and accessibility.
+- Same controls in Now Playing/expanded lyrics and mini-player Next.
+- User-supplied launcher/adaptive/themed/notification/login artwork and favicon
+  assets, with the original and reproducible generator retained in the repository.
+- Keep published v0.6.0 immutable and deliver a newer same-key update.
 
 ## v0.6.0 — long audio and paused resume
 

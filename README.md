@@ -3,8 +3,8 @@
 **Your server. Your soundtrack.** A native Android music client for your
 self-hosted [Navidrome](https://www.navidrome.org/) library—not a browser player.
 
-**[Download v0.6.0 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.6.0/Navify-0.6.0-debug.apk)**
-· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.0)
+**[Download v0.6.1 APK](https://github.com/TahmidRaven/Navify/releases/download/v0.6.1/Navify-0.6.1-debug.apk)**
+· [Release notes](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.1)
 · [All releases](https://github.com/TahmidRaven/Navify/releases)
 
 Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
@@ -20,10 +20,24 @@ Android 8.0+ · Personal debug-signed prerelease · No Spotify connection
 The personal APK includes convenience server-address presets, **not a username or
 password**. You still need your own authorized account and network access.
 
-<img src="docs/images/0.6.0/long-audio-native-20261219-145734.png" alt="Navify 0.6.0 paused player showing 1:00:00 elapsed of 2:00:00 with sample metadata" width="280">
+<img src="docs/images/0.6.1/long-audio-native-20261219-153837.png" alt="Navify 0.6.1 paused player showing 1:00:00 elapsed of 2:00:00 with sample metadata" width="280">
 
 Actual Android activity-overlay capture with sample metadata/lyrics, not a mockup.
 [Capture details](docs/SCREENSHOTS.md). Physical-phone acceptance is still pending.
+
+## Hold to seek & new app icon — 0.6.1
+
+- **Hold Next** to fast-forward; **hold Previous** to rewind within the current audio.
+  A normal tap still skips tracks. Holding must not also skip when released.
+- Seek in two-second steps every 200 ms after the long-press threshold, for short
+  or long seekable audio, streamed or downloaded. Release/cancel stops seeking.
+- Available in Now Playing, expanded lyrics, and the mini-player's Next button.
+  Existing progress-bar dragging, play/pause state and playback resume are preserved.
+- Use the supplied app artwork for adaptive/round/themed launcher icons, the login
+  logo and notification glyphs. [Original artwork and favicon assets](design/branding/README.md)
+  are retained in the repo; playback/action icons remain Tabler.
+- Version code 13, same signing identity. **76 JVM and 62 native API-36 tests passed**;
+  physical-phone hold/release/background acceptance remains pending.
 
 ## Long audio & resume — 0.6.0
 
@@ -96,10 +110,11 @@ install it over your existing app without uninstalling to retain app data.
 - Server-provided synced/plain lyrics, auto-follow/manual scrolling and tap-to-seek.
 - Native queue, shuffle, repeat, notification and lock-screen controls.
 - Resume the last queue and position, paused; hour-aware long-audio timestamps.
+- Hold Next/Previous to seek; tap to skip tracks.
 - Download songs and collections; play completed downloads without a server login.
 - Report qualified online/offline listens to Navidrome's existing counts/history.
 - Check GitHub releases in-app and download updates when you choose.
-- Dark Compose UI, Tabler icons and the original Navify branding.
+- Dark Compose UI, Tabler action icons and user-supplied app branding.
 
 Playback runs in a foreground Media3 service, not the activity or a WebView.
 Closing the listening screen does not own queue advancement. This architecture
@@ -213,11 +228,12 @@ signing key for in-place updates. This personal debug APK is not a Play Store bu
 <details>
 <summary><strong>Testing, limitations & version history</strong></summary>
 
-**v0.6.0: 74 JVM and 53 native API-36 tests passed.** Coverage includes service
-checkpoint sampling, paused player/store recreation, matching-account online and
-offline ViewModel restoration, hour-aware player/lyrics labels and existing
-screen-off playback. [APK-bound evidence](test-evidence/player-navigation/20261219-145734.json).
-Checksums and signature details accompany the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.0).
+**v0.6.1: 76 JVM and 62 native API-36 tests passed.** Coverage includes repeated
+holds, cancellation/hidden/lifecycle/track-change handling, mini-player and
+accessibility actions, seeking on unprepared restored queues, adaptive/themed/
+notification branding, resume and existing screen-off/offline playback.
+[APK-bound evidence](test-evidence/player-navigation/20261219-153837.json).
+Checksums and signature details accompany the [release](https://github.com/TahmidRaven/Navify/releases/tag/v0.6.1).
 
 Native coverage includes screen-off queue advancement, airplane-mode downloaded
 playback, listening-report retry/account isolation, update consent, APK identity
@@ -241,4 +257,4 @@ not phone certification.
 
 UI icons: **[Tabler Icons](https://tabler.io/icons) 3.56.0 · MIT**.
 [Original SVGs, hashes and license](third_party/tabler/README.md) are retained;
-the notice is bundled in the APK. Navify's original Material brand glyph is unchanged.
+the notice is bundled in the APK. App branding uses the [user-supplied artwork](design/branding/README.md).

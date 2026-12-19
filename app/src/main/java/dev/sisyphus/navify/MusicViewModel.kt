@@ -358,6 +358,18 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun next() { controller?.let { if (it.hasNextMediaItem()) it.seekToNextMediaItem() } }
     fun previous() { controller?.seekToPrevious() }
     fun seekTo(position: Long) { controller?.seekTo(position.coerceAtLeast(0)); updatePlayback() }
+    fun seekBy(deltaMs: Long) {
+        controller?.let { player ->
+            if (player.currentMediaItem == null || preparingRequest != null) return
+            val duration = player.duration.takeIf { it > 0 && it != androidx.media3.common.C.TIME_UNSET }
+                ?: ((player.currentMediaItem?.mediaMetadata?.extras?.getInt("duration_seconds") ?: 0) * 1000L)
+            // Read the controller, not the UI's half-second ticker, so repeated holds accumulate.
+            // Index-based seek also updates the pending start of an unprepared restored queue;
+            // MediaController does not expose SEEK_IN_CURRENT_MEDIA_ITEM until it is prepared.
+            player.seekTo(player.currentMediaItemIndex, seekPosition(player.currentPosition, deltaMs, duration))
+            updatePlayback(includeQueue = false)
+        }
+    }
     fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }
     fun cycleRepeat() {
         controller?.let { it.repeatMode = when (it.repeatMode) {

@@ -1,6 +1,6 @@
 # Navify architecture
 
-Current version: **v0.6.0**, Android version code **12**. Settings reads
+Current version: **v0.6.1**, Android version code **13**. Settings reads
 `BuildConfig.VERSION_NAME`; historical iteration headings below describe when each
 contract was introduced, rather than relabelling older implementation history.
 
@@ -156,6 +156,38 @@ and does not certify latency on a physical phone.
   certificate checks, scoped read-only FileProvider URI and explicit system
   settings/installer handoff after user confirmation. Android independently
   validates the install; no app self-replacement or shell/root install is used.
+
+## v0.6.1 hold-to-seek
+
+The user's original icon is retained unchanged under `design/branding/`.
+`tools/app_icons.py` generates/checks launcher density variants, safe-inset adaptive
+and Android 13 themed icons, login artwork, notification alpha silhouettes and
+favicon assets. Playback/download notifications explicitly use the new silhouette;
+launcher and round icons resolve through the adaptive resources. Tabler action
+icons and native playback ownership are unchanged. Navify has no browser favicon
+at runtime; favicon files are provided for repository/web preview use.
+
+`HoldSeekButton` separates normal click from long click: a long press starts
+two-second relative seeks every 200 ms, with no trailing track skip. Release,
+pointer cancellation, hiding the retained player, lifecycle pause and changing
+track identity cancel the hold. The same control is used in Now Playing, expanded
+lyrics and the mini-player Next button. Accessibility long-click performs one
+two-second seek rather than starting an unattended loop. Layout/icons stay unchanged.
+
+`MusicViewModel.seekBy` reads the live service controller on every step, not the
+half-second UI ticker, so steps accumulate even while position updates recompose
+the controls. Saturating arithmetic clamps known-duration audio and handles an
+unknown duration without overflow. Index-based seeks update an unprepared restored
+queue's pending position, where MediaController does not yet expose the
+current-item-only seek command. This does not prepare/fetch media. Play/pause is
+not toggled. Native ExoPlayer
+and the server/source still determine whether a particular audio is seekable.
+Notification/lock-screen button gestures are unchanged.
+
+Verified with 76 JVM and 62 native API-36 tests against the combined gesture and
+branding APK. Evidence: `test-evidence/player-navigation/20261219-153837.json`.
+Reviewed native icon/login/player/lyrics captures match that APK. Phone gesture/
+background and full process-death/reboot acceptance remain separate checks.
 
 ## v0.6.0 playback restoration
 

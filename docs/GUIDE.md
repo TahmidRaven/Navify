@@ -41,10 +41,19 @@ Wi-Fi can use a local server address instead. No public Navidrome port is needed
 
 ## App and iteration status
 
-**Current version: v0.6.0 (version code 12) — long audio and paused resume.**
+**Current version: v0.6.1 (version code 13) — hold-to-seek.** Hold Next to
+fast-forward, or Previous to rewind, in two-second steps every 200 ms after the
+long-press threshold. Normal taps still skip tracks, and releasing a hold does not
+skip. Works in Now Playing, expanded lyrics and mini-player Next for short/long
+seekable streamed/downloaded audio. Play/pause is preserved; notification and
+lock-screen button gestures are unchanged. The supplied app icon now appears in
+launcher/adaptive/themed, notification and login branding. **76 JVM and 62 native
+API-36 tests passed** against this combined build; reviewed native captures match
+`test-evidence/player-navigation/20261219-153837.json`.
+
 Timestamps use hours only when needed. Reopening restores the last queue, track and
-position paused, with matching-login or completed-offline resolution. **74 JVM and
-53 native API-36 tests passed**; phone restart/resume still needs acceptance. Compact lyrics,
+position paused, with matching-login or completed-offline resolution. Phone
+gestures and restart/resume still need acceptance. Compact lyrics,
 the retained player overlay and immediate selected-song feedback are preserved.
 Get the verified APK from GitHub Releases. Install over the existing app, without
 uninstalling. Manual and optional daily update checking remain available.
@@ -68,13 +77,14 @@ they are not HTML mockups. Settings now displays the actual build version.
 play/pause button and a dark translucent background. The approved Tabler update
 replaces 24 UI glyphs, including `repeat` / `repeat-once`, but preserves repeat
 modes, tint, far-right position and playback behavior. Other screens remain opaque.
-Navify's brand mark is unchanged. The v0.2.0 offline feature builds on this
-approved icon/layout baseline.
+Version 0.6.1 refreshes app branding from the user's supplied artwork; Tabler
+transport/action icons remain unchanged. The v0.2.0 offline feature builds on the
+approved layout baseline.
 
 The app bundles native Compose vectors generated from pinned Tabler 3.56.0 SVGs
 (MIT), not an icon font, WebView or runtime download. See
 [asset provenance and regeneration](../third_party/tabler/README.md).
-Material remains only for the original brand glyph and Compose components.
+Material supplies Compose components; the app logo now uses the supplied bitmap.
 
 The connection/login scope carried forward from v0.1.1 is:
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.1 — 2026-12-19
+
+- Move the user's original Icon.png unchanged into `design/branding/icon-source.png`.
+  Generate launcher/round/adaptive/themed, login and proper white-alpha notification
+  icons, plus favicon assets, with a reproducible checked-in generator. Keep Tabler
+  transport/action icons unchanged.
+- Hold Next/Previous to repeatedly seek within the current audio; preserve normal
+  taps as track skips and never trigger a skip on releasing a hold.
+- Wire the same native relative-seek path into Now Playing, expanded lyrics and
+  the mini-player Next button. Use live controller position, not the UI ticker.
+- Use index-based seeks so repeated holds also update an unprepared restored
+  queue without starting playback or fetching audio. The current-item-only seek
+  command is unavailable until preparation.
+- Add cancellation, bounds/overflow, repeated seeking, track-change, mini-player
+  and accessibility-action tests. Keep pause/play state unchanged.
+- Increment version code to 13 and retain signing continuity. Supersede already
+  published v0.6.0 rather than overwrite its APK or move its tag.
+- Pass 76 JVM and 62 native API-36 tests against the combined hold-to-seek and
+  branding APK; retain reviewed native icon/login/player/lyrics captures and hashes.
+- Physical-phone gesture/background acceptance remains pending.
+
 ## 0.6.0 — 2026-12-19
 
 - Show `h:mm:ss` only at one hour and above; retain `m:ss` for shorter timestamps.

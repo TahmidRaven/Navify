@@ -4,7 +4,34 @@ An APK build or JVM test does not prove Android screen-off playback. Run these
 checks on an Android phone/emulator and record the device, Android version and
 result. Do not use a real account in automated test fixtures.
 
-## v0.6.0 long audio and playback resume
+## v0.6.1 hold-to-seek
+
+**76 JVM and 62 native API-36 tests passed** on `Navify_Visual_API36`.
+Evidence: `test-evidence/player-navigation/20261219-153837.json`.
+APK SHA-256: `1ad0e8a678c76f5f9741498fc4c7aad9cdc032a83b746c77b5f6d3b9ff9e9138`.
+This includes native repeated-hold, release/cancel/hidden/lifecycle/track-change,
+mini-player/accessibility, unprepared-queue relative seeking and branding checks.
+
+Check the new launcher/round/themed icon, login logo and playback/download status
+icons. Android launchers may cache an old icon until refresh/restart. Notification
+icons must remain recognizable when Android tints them; favicon assets are for
+repository/web previews, not a native app runtime feature.
+
+1. In Now Playing, tap Next/Previous and verify normal track navigation. Hold each
+   instead: repeated seeking starts after a long press, without skipping on release.
+2. Check short music and multi-hour audio, streamed and downloaded, playing and
+   paused. Holding must not change play/pause; seek to both boundaries safely.
+3. Repeat in expanded lyrics and on the mini-player Next button. A mini-player
+   hold must not open the player. Progress-bar dragging remains available.
+4. Release, drag off/cancel, close the player, switch tracks, background the app
+   and turn the display off during a hold. Seeking must stop, not run unattended.
+5. TalkBack long-click should perform one two-second seek without starting a loop.
+   Notification/lock-screen button hold behavior is unchanged.
+
+Physical-phone gesture and lifecycle acceptance remain required; emulator results
+are recorded against the final APK, not inherited from v0.6.0 below.
+
+## v0.6.0 long audio and playback resume (historical)
 
 **74 JVM and all 53 native API-36 tests passed** on `Navify_Visual_API36`.
 Evidence: `test-evidence/player-navigation/20261219-145734.json`.

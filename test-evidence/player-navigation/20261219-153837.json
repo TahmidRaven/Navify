@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "class": "all",
+  "device": "Navify_Visual_API36",
+  "physical_phone_tested": false,
+  "log": "T:\\CODE\\Navify\\test-evidence\\player-navigation\\20261219-153837.txt",
+  "tests": 62,
+  "app_sha256": "1ad0e8a678c76f5f9741498fc4c7aad9cdc032a83b746c77b5f6d3b9ff9e9138",
+  "test_apk_sha256": "da1fba62be0587b5ec70804f0d1ac7e0f16700c38ebd201a09d30537fcfb71b2",
+  "native_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\lyrics-native-20261219-153837.png",
+  "native_compact_lyrics_capture": "T:\\CODE\\Navify\\design\\lyrics\\compact-lyrics-native-20261219-153837.png",
+  "native_long_audio_capture": "T:\\CODE\\Navify\\docs\\images\\0.6.1\\long-audio-native-20261219-153837.png",
+  "native_app_icon_capture": "T:\\CODE\\Navify\\docs\\images\\0.6.1\\app-icon-native-20261219-153837.png",
+  "native_login_capture": "T:\\CODE\\Navify\\docs\\images\\0.6.1\\login-native-20261219-153837.png"
+}

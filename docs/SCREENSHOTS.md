@@ -1,5 +1,32 @@
 # Navify screenshots
 
+## 0.6.1 — New app branding and hold-to-seek
+
+<img src="images/0.6.1/app-icon-native-20261219-153837.png" alt="Navify 0.6.1 supplied artwork rendered by Android AdaptiveIconDrawable" width="150">
+
+<img src="images/0.6.1/login-native-20261219-153837.png" alt="Native Navify 0.6.1 login with the new app icon and generic fixture endpoint" width="260">
+
+[Long-audio player](images/0.6.1/long-audio-native-20261219-153837.png) ·
+[Compact lyrics](../design/lyrics/compact-lyrics-native-20261219-153837.png) ·
+[Expanded lyrics](../design/lyrics/lyrics-native-20261219-153837.png)
+
+Visually reviewed captures from `Navify_Visual_API36`, bound to the same APK that
+passed **76 JVM and 62 native API-36 tests**. The app-icon image is an Android
+`AdaptiveIconDrawable` rendered into a 512×512 bitmap, not a screenshot of a home
+screen. Login is a native full-display fixture with a generic endpoint and no
+credentials; player/lyrics are activity-overlay captures with synthetic metadata,
+original sample lyrics and fallback artwork. They are not HTML mockups.
+
+Gesture behavior is verified by native input/callback and service tests, not by
+these still images: holds repeat, do not skip on release, and stop after cancellation,
+hiding, track changes or lifecycle pause. Source artwork and favicon variants:
+[branding provenance](../design/branding/README.md). Tabler action icons are unchanged.
+
+Evidence: `test-evidence/player-navigation/20261219-153837.json`. APK SHA-256:
+`1ad0e8a678c76f5f9741498fc4c7aad9cdc032a83b746c77b5f6d3b9ff9e9138`.
+Physical-phone gestures/launcher caching/OEM behavior and full process-death/reboot
+still need acceptance. Older images below retain their historical version.
+
 ## 0.6.0 — Long-audio timestamps and paused resume
 
 <img src="images/0.6.0/long-audio-native-20261219-145734.png" alt="Native Navify 0.6.0 paused sample player showing 1:00:00 elapsed of 2:00:00" width="320">

@@ -5,6 +5,7 @@ package dev.sisyphus.navify
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -19,8 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import android.os.Build
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -136,9 +136,8 @@ internal fun LoginScreen(state: LibraryState, connect: (Account, Boolean) -> Uni
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Spacer(Modifier.height(24.dp))
-        Box(Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(Mint), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.GraphicEq, null, Modifier.size(42.dp), tint = Ink)
-        }
+        Image(painterResource(R.drawable.navify_logo), "Navify app icon",
+            Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)))
         Text("Navify", fontSize = 44.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.5).sp)
         Text("Your server.\nYour soundtrack.", fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold)
         Text("“Look within. Within is the fountain of good.”", color = Muted, lineHeight = 23.sp)
@@ -238,7 +237,7 @@ private fun LibraryApp(state: LibraryState, playback: PlaybackState, model: Musi
         .then(if (showPlayer && playback.song != null) Modifier.clearAndSetSemantics {} else Modifier),
         containerColor = Ink, snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
         Column {
-            if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
+            if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next, model::seekBy)
             NavigationBar(containerColor = Ink, tonalElevation = 0.dp) {
                 listOf(Triple("home", "Home", NavifyIcons.Home), Triple("search", "Search", NavifyIcons.Search),
                     Triple("library", "Library", NavifyIcons.Library), Triple("downloads", "Downloads", NavifyIcons.Download)).forEach { (id, label, icon) ->
@@ -290,7 +289,7 @@ private fun OfflineLibraryScreen(library: LibraryState, playback: PlaybackState,
     BackHandler(!showPlayer && !showQueue && !showListening, exit)
     Scaffold(modifier = nowPlayingBackdropModifier(showPlayer && playback.song != null)
         .then(if (showPlayer && playback.song != null) Modifier.clearAndSetSemantics {} else Modifier), containerColor = Ink, bottomBar = {
-        if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next)
+        if (playback.song != null) MiniPlayer(playback, model.songCover(playback.song), { showPlayer = true }, model::togglePlay, model::next, model::seekBy)
     }) { padding ->
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(padding)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -471,7 +470,8 @@ private fun SongRow(song: Song, cover: String?, active: Boolean, number: Int? = 
 }
 
 @Composable
-internal fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Unit, toggle: () -> Unit, next: () -> Unit) {
+internal fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> Unit, toggle: () -> Unit, next: () -> Unit,
+    seekBy: ((Long) -> Unit)? = null) {
     val song = playback.song ?: return
     Column(Modifier.padding(horizontal = 10.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF23332E)).clickable(onClick = expand)) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 7.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -484,7 +484,10 @@ internal fun MiniPlayer(playback: PlaybackState, cover: String?, expand: () -> U
                 if (playback.buffering) CircularProgressIndicator(Modifier.size(24.dp).padding(3.dp), strokeWidth = 2.dp)
                 else Icon(if (playback.wantsPlayback) NavifyIcons.Pause else NavifyIcons.Play, null)
             }
-            IconButton(onClick = next, enabled = playback.queue.isNotEmpty()) { Icon(NavifyIcons.Next, "Next") }
+            key(song.id, song.offlineKey, playback.queueIndex) {
+                HoldSeekButton(NavifyIcons.Next, "Next", next, seekBy?.let { { it(HOLD_SEEK_STEP_MS) } },
+                    "Fast-forward 2 seconds", enabled = playback.queue.isNotEmpty(), iconSize = 24.dp)
+            }
         }
         LinearProgressIndicator(progress = { (playback.positionMs.toFloat() / playback.durationMs.coerceAtLeast(1)).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(2.dp), color = Mint, trackColor = Color.Transparent)
     }
@@ -506,14 +509,16 @@ private fun PlayerSheet(playback: PlaybackState, library: LibraryState, model: M
         if (expandedLyrics) {
             LyricsScreen(playback, currentLyrics, { expandedLyrics = false }, model::seekTo, retry,
                 modifier = Modifier.weight(1f)) {
-                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
+                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat,
+                    seekBy = model::seekBy, seekEnabled = visible)
             }
         } else {
             NowPlayingContent(playback, model.songCover(song), library.favorites.any { it.id == song.id },
                 { model.toggleStar(song) }, model::seekTo, onQueue,
                 onDownload = if (library.account != null && song.offlineKey == null) ({ model.downloadSongs(listOf(song)) }) else null,
                 lyrics = currentLyrics, onExpandLyrics = { expandedLyrics = true }) {
-                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat)
+                PlayerControls(playback, model::toggleShuffle, model::previous, model::togglePlay, model::next, model::cycleRepeat,
+                    seekBy = model::seekBy, seekEnabled = visible)
             }
         }
     }
@@ -652,16 +657,23 @@ internal fun NowPlayingOverlay(onDismiss: () -> Unit, expanded: Boolean = false,
 
 @Composable
 internal fun PlayerControls(playback: PlaybackState, toggleShuffle: () -> Unit, previous: () -> Unit,
-    togglePlay: () -> Unit, next: () -> Unit, cycleRepeat: () -> Unit) {
+    togglePlay: () -> Unit, next: () -> Unit, cycleRepeat: () -> Unit,
+    seekBy: ((Long) -> Unit)? = null, seekEnabled: Boolean = true) {
     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconToggleButton(checked = playback.shuffle, onCheckedChange = { toggleShuffle() }, modifier = Modifier.semantics { stateDescription = if (playback.shuffle) "Shuffle on" else "Shuffle off" }) { Icon(NavifyIcons.Shuffle, "Shuffle", tint = if (playback.shuffle) Mint else Color.White) }
-        IconButton(onClick = previous, modifier = Modifier.size(48.dp)) { Icon(NavifyIcons.Previous, "Previous", Modifier.size(30.dp), tint = Color.White) }
+        key(playback.song?.id, playback.song?.offlineKey, playback.queueIndex) {
+            HoldSeekButton(NavifyIcons.Previous, "Previous", previous, seekBy?.let { { it(-HOLD_SEEK_STEP_MS) } },
+                "Rewind 2 seconds", enabled = seekEnabled)
+        }
         FilledIconButton(onClick = togglePlay, modifier = Modifier.size(72.dp).semantics { contentDescription = if (playback.wantsPlayback) "Pause" else "Play" }, shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = NowPlayingPlayButtonColor, contentColor = Ink)) {
             if (playback.buffering) CircularProgressIndicator(Modifier.size(30.dp), color = Ink, strokeWidth = 3.dp)
             else Icon(if (playback.wantsPlayback) NavifyIcons.Pause else NavifyIcons.Play, null, Modifier.size(32.dp))
         }
-        IconButton(onClick = next, modifier = Modifier.size(48.dp)) { Icon(NavifyIcons.Next, "Next", Modifier.size(30.dp), tint = Color.White) }
+        key(playback.song?.id, playback.song?.offlineKey, playback.queueIndex) {
+            HoldSeekButton(NavifyIcons.Next, "Next", next, seekBy?.let { { it(HOLD_SEEK_STEP_MS) } },
+                "Fast-forward 2 seconds", enabled = seekEnabled)
+        }
         IconButton(onClick = cycleRepeat, modifier = Modifier.semantics { stateDescription = when (playback.repeatMode) { Player.REPEAT_MODE_ONE -> "Repeat one"; Player.REPEAT_MODE_ALL -> "Repeat all"; else -> "Repeat off" } }) { Icon(if (playback.repeatMode == Player.REPEAT_MODE_ONE) NavifyIcons.RepeatOne else NavifyIcons.Repeat, "Cycle repeat mode", tint = if (playback.repeatMode != Player.REPEAT_MODE_OFF) Mint else Muted) }
     }
 }

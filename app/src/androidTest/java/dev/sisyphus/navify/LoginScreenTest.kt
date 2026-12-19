@@ -20,6 +20,7 @@ class LoginScreenTest {
         compose.setContent {
             MaterialTheme { LoginScreen(LibraryState(), { _, _ -> }, {}, {}, home, tail) }
         }
+        compose.onNodeWithContentDescription("Navify app icon").assertIsDisplayed()
         compose.onNodeWithText("Username").performScrollTo().performTextInput("test-user")
         compose.onNodeWithText("Home Wi-Fi").performScrollTo().performClick()
         compose.onNodeWithText("Navidrome server").assertTextContains(home)

@@ -12,6 +12,7 @@ import zipfile
 
 project = Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable, str(project / 'tools/tabler_icons.py'), '--check'], cwd=project, check=True)
+subprocess.run([sys.executable, str(project / 'tools/app_icons.py'), '--check'], cwd=project, check=True)
 
 
 def checksum(path):
@@ -41,7 +42,7 @@ apk_sha = checksum(apk)
 native_path = project / 'test-evidence/native-test-result.json'
 native = json.loads(native_path.read_text()) if native_path.exists() else None
 test_apk = project / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
-if (not native or native.get('passed') is not True or native.get('tests') != 53
+if (not native or native.get('passed') is not True or native.get('tests') != 62
         or native.get('app_apk_sha256') != apk_sha or not test_apk.is_file()
         or native.get('test_apk_sha256') != checksum(test_apk)):
     raise RuntimeError('Native tests failed, are incomplete, or belong to a different APK; rerun tools/device_test.py')

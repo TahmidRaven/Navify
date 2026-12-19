@@ -25,7 +25,7 @@ class OfflineDownloadService : DownloadService(2002, 1_000L, "navify-downloads",
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val active = downloads.filter { it.state == Download.STATE_DOWNLOADING }
         val progress = active.firstOrNull()?.percentDownloaded?.toInt()?.coerceAtLeast(0) ?: 0
-        return NotificationCompat.Builder(this, "navify-downloads").setSmallIcon(R.drawable.ic_raven)
+        return NotificationCompat.Builder(this, "navify-downloads").setSmallIcon(R.drawable.ic_stat_navify)
             .setContentTitle("Navify downloads").setContentText(if (notMetRequirements != 0) "Waiting for download network requirements"
                 else if (active.isNotEmpty()) "Downloading for offline listening" else "Updating downloads")
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)

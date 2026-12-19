@@ -198,6 +198,14 @@ class PlaybackResumeTest {
                 }
                 assertEquals(3_661_123L, model.playback.value.positionMs)
                 assertFalse(model.playback.value.wantsPlayback)
+                withContext(Dispatchers.Main) {
+                    model.seekBy(HOLD_SEEK_STEP_MS)
+                    model.seekBy(HOLD_SEEK_STEP_MS)
+                }
+                await { model.playback.value.positionMs == 3_665_123L }
+                assertFalse(model.playback.value.wantsPlayback)
+                withContext(Dispatchers.Main) { model.seekBy(-2 * HOLD_SEEK_STEP_MS) }
+                await { model.playback.value.positionMs == 3_661_123L }
                 assertNull(AccountVault(context).load())
                 while (true) {
                     val request = server.takeRequest(100, java.util.concurrent.TimeUnit.MILLISECONDS) ?: break
